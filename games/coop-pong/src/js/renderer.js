@@ -361,6 +361,19 @@
       const W = CP.CONFIG.field.width;
       const H = this.height;
       const pop = 1 + clamp(fx.scorePop.x, -0.2, 0.45);
+
+      // Round hit progress ring around the center circle
+      const progress = clamp((game.roundHits || 0) / (game.hitsPerRound || 30), 0, 1);
+      if (progress > 0) {
+        c.save();
+        c.beginPath();
+        c.arc(W / 2, H / 2, 150, -Math.PI / 2, -Math.PI / 2 + progress * TAU);
+        c.strokeStyle = rgba('#ffd319', 0.85);
+        c.lineWidth = 5;
+        c.stroke();
+        c.restore();
+      }
+
       const draw = (color, alpha) => {
         const img = this.scoreImage(game.score, color);
         const w = img.w * pop, h = img.h * pop;
@@ -371,8 +384,13 @@
       if (fx.scoreFlash < 0.8) draw('#a99cff', 0.4);
       if (fx.scoreFlash > 0.01) draw(fx.scoreColor, clamp(fx.scoreFlash, 0, 1));
       c.globalAlpha = 1;
+
+      // Round title and round hit progress
+      this.label(`ROUND ${game.round || 1}`, W / 2, H / 2 - 110, 26, '#ffd319', 0.9);
+      this.label(`${game.roundHits || 0} / ${game.hitsPerRound || 30} HITS`, W / 2, H / 2 + 104, 20, '#eef2ff', 0.75);
+
       const best = this.settings.getBest(game.startLives);
-      this.label(`BEST ${best}`, W / 2, H / 2 + 118, 22, '#c9c0ff', 0.6);
+      this.label(`BEST ${best}`, W / 2, H / 2 + 128, 17, '#c9c0ff', 0.5);
     }
 
     drawGravity(game, time) {
@@ -476,7 +494,8 @@
         this.label(text, 0, 0, idle ? 24 : 19, p.color, idle ? 0.95 : 0.7);
         c.restore();
 
-        if (game.startLives > 0) this.drawLives(p, game.startLives);
+        const totalLives = Math.max(game.startLives, p.maxLives || p.lives || 0);
+        if (totalLives > 0) this.drawLives(p, totalLives);
 
         // Touch target marker shows where the paddle is heading.
         if (p.target !== null && Math.abs(p.target - p.x) > 6) {
@@ -531,7 +550,17 @@
         c.arc(b.x, b.y, (b.r + 8) * pop, time * 2 + b.phase, time * 2 + b.phase + TAU * clamp(left / cfg.lifetime, 0, 1));
         c.stroke();
         c.globalAlpha = 1;
-        this.label(b.def.name.toUpperCase(), b.x, b.y + b.r + 24, 17, '#ffffff', 0.85 * t * blink);
+        const labelText = b.def.name.toUpperCase();
+        const labelY = b.side === 1 ? b.y - b.r - 20 : b.y + b.r + 20;
+        c.font = `700 15px ${FONT}`;
+        const textW = c.measureText(labelText).width + 20;
+        c.fillStyle = 'rgba(7, 4, 22, 0.82)';
+        roundRect(c, b.x - textW / 2, labelY - 11, textW, 22, 6);
+        c.fill();
+        c.strokeStyle = rgba(b.def.color, 0.55 * blink);
+        c.lineWidth = 1;
+        c.stroke();
+        this.label(labelText, b.x, labelY, 15, '#ffffff', 0.95 * t * blink);
       }
     }
 

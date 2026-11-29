@@ -34,15 +34,16 @@
   }
 
   class Obstacle {
-    constructor(shape, lane, x, y, vx) {
+    constructor(shape, lane, x, y, vx = 0, isStatic = true) {
       this.shape = shape;
       this.lane = lane;
       this.x = x;
       this.baseY = y;
       this.y = y;
       this.vx = vx;
+      this.isStatic = isStatic;
       this.angle = rand(TAU);
-      this.spin = rand(0.25, 0.7) * (Math.random() < 0.5 ? -1 : 1);
+      this.spin = isStatic ? 0 : rand(0.25, 0.7) * (Math.random() < 0.5 ? -1 : 1);
       this.age = 0;
       this.phase = rand(TAU);
       this.flash = 0;
@@ -50,17 +51,20 @@
       this.bump = new CP.Spring(420, 15, 0);
     }
 
-    /** True once it has drifted fully off the far side. */
+    /** True once it has drifted fully off the far side. Fixed shapes never leave. */
     get gone() {
+      if (this.isStatic) return false;
       const reach = this.shape.reach;
       return this.vx > 0 ? this.x - reach > CP.CONFIG.field.width : this.x + reach < 0;
     }
 
     update(dt) {
       this.age += dt;
-      this.x += this.vx * dt;
-      this.y = this.baseY + Math.sin(this.age * 0.9 + this.phase) * CP.CONFIG.obstacle.bob;
-      this.angle += this.spin * dt;
+      if (!this.isStatic) {
+        this.x += this.vx * dt;
+        this.y = this.baseY + Math.sin(this.age * 0.9 + this.phase) * CP.CONFIG.obstacle.bob;
+        this.angle += this.spin * dt;
+      }
       this.flash = Math.max(0, this.flash - dt * 3.5);
       this.cooldown = Math.max(0, this.cooldown - dt);
       this.bump.update(dt);
@@ -113,5 +117,60 @@
     }
   }
 
-  Object.assign(CP, { SHAPES, Obstacle });
+  const getShapeById = (id) => SHAPES.find((s) => s.id === id) || SHAPES[0];
+
+  function getRoundTopography(round, fieldWidth, fieldHeight) {
+    if (round <= 1) return []; // Round 1 is always empty of shapes
+
+    const W = fieldWidth;
+    const H = fieldHeight;
+    // Layout sequence loops every 6 rounds with variations
+    const cycle = ((round - 2) % 6) + 2;
+
+    const layouts = {
+      2: [
+        { shapeId: 'pill', x: W * 0.26, y: H * 0.5, angle: 0 },
+        { shapeId: 'pill', x: W * 0.74, y: H * 0.5, angle: 0 }
+      ],
+      3: [
+        { shapeId: 'block', x: W * 0.28, y: H * 0.4, angle: 0.2 },
+        { shapeId: 'diamond', x: W * 0.72, y: H * 0.6, angle: 0 }
+      ],
+      4: [
+        { shapeId: 'triangle', x: W * 0.5, y: H * 0.35, angle: Math.PI },
+        { shapeId: 'hexagon', x: W * 0.25, y: H * 0.65, angle: 0 },
+        { shapeId: 'hexagon', x: W * 0.75, y: H * 0.65, angle: 0 }
+      ],
+      5: [
+        { shapeId: 'diamond', x: W * 0.5, y: H * 0.34, angle: 0 },
+        { shapeId: 'diamond', x: W * 0.5, y: H * 0.66, angle: 0 },
+        { shapeId: 'pill', x: W * 0.22, y: H * 0.5, angle: Math.PI / 2 },
+        { shapeId: 'pill', x: W * 0.78, y: H * 0.5, angle: Math.PI / 2 }
+      ],
+      6: [
+        { shapeId: 'block', x: W * 0.28, y: H * 0.37, angle: 0 },
+        { shapeId: 'block', x: W * 0.72, y: H * 0.37, angle: 0 },
+        { shapeId: 'hexagon', x: W * 0.28, y: H * 0.63, angle: Math.PI / 6 },
+        { shapeId: 'hexagon', x: W * 0.72, y: H * 0.63, angle: Math.PI / 6 }
+      ],
+      7: [
+        { shapeId: 'triangle', x: W * 0.24, y: H * 0.36, angle: Math.PI / 4 },
+        { shapeId: 'triangle', x: W * 0.76, y: H * 0.36, angle: -Math.PI / 4 },
+        { shapeId: 'diamond', x: W * 0.5, y: H * 0.35, angle: 0 },
+        { shapeId: 'pill', x: W * 0.5, y: H * 0.65, angle: 0 },
+        { shapeId: 'block', x: W * 0.24, y: H * 0.64, angle: 0 },
+        { shapeId: 'block', x: W * 0.76, y: H * 0.64, angle: 0 }
+      ]
+    };
+
+    const specs = layouts[cycle] || layouts[2];
+    return specs.map((spec, i) => {
+      const shape = getShapeById(spec.shapeId);
+      const obs = new Obstacle(shape, i, spec.x, spec.y, 0, true);
+      obs.angle = spec.angle !== undefined ? spec.angle : rand(TAU);
+      return obs;
+    });
+  }
+
+  Object.assign(CP, { SHAPES, Obstacle, getRoundTopography });
 })(window.CP);

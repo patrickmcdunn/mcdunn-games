@@ -65,6 +65,15 @@
         <small id="lives-note"></small>
       </div>
       <div class="setting">
+        <span>Round length</span>
+        <div class="seg stepper">
+          <button type="button" data-round-step="-5" aria-label="Fewer bounces">−</button>
+          <output id="round-value">15</output>
+          <button type="button" data-round-step="5" aria-label="More bounces">+</button>
+        </div>
+        <small id="round-note"></small>
+      </div>
+      <div class="setting">
         <span>Sound</span>
         <div class="seg" role="group" aria-label="Sound">
           <button type="button" data-setting="sound" data-value="on">On</button>
@@ -79,6 +88,83 @@
         </div>
       </div>
       <button class="btn primary" type="button" data-action="done" data-focus>Done</button>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="upgrade" hidden>
+    <div class="panel boxed upgrade-panel">
+      <div class="upgrade-header">
+        <h2 id="upgrade-title">Round 1 Complete!</h2>
+        <p class="lede">Choose your team upgrades</p>
+      </div>
+
+      <!-- Player 2 (Top) -->
+      <div class="upgrade-player-section" data-player="1">
+        <div class="upgrade-player-header">
+          <span class="player-tag p2-tag">PLAYER 2</span>
+          <span class="upgrade-status" id="p2-upgrade-status">Choose 1</span>
+        </div>
+        <div class="upgrade-choices">
+          <button class="upgrade-card" type="button" data-player="1" data-upgrade="lives">
+            <div class="upgrade-icon">❤️</div>
+            <div class="upgrade-info">
+              <b>Extra Life</b>
+              <small>+1 miss save</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="1-lives">←</kbd>
+          </button>
+          <button class="upgrade-card" type="button" data-player="1" data-upgrade="wider">
+            <div class="upgrade-icon">↔️</div>
+            <div class="upgrade-info">
+              <b>Wider Paddle</b>
+              <small>+20% width</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="1-wider">↓</kbd>
+          </button>
+          <button class="upgrade-card" type="button" data-player="1" data-upgrade="luck">
+            <div class="upgrade-icon">🍀</div>
+            <div class="upgrade-info">
+              <b>Better Luck</b>
+              <small>More good bubbles</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="1-luck">→</kbd>
+          </button>
+        </div>
+      </div>
+
+      <!-- Player 1 (Bottom) -->
+      <div class="upgrade-player-section" data-player="0">
+        <div class="upgrade-player-header">
+          <span class="player-tag p1-tag">PLAYER 1</span>
+          <span class="upgrade-status" id="p1-upgrade-status">Choose 1</span>
+        </div>
+        <div class="upgrade-choices">
+          <button class="upgrade-card" type="button" data-player="0" data-upgrade="lives">
+            <div class="upgrade-icon">❤️</div>
+            <div class="upgrade-info">
+              <b>Extra Life</b>
+              <small>+1 miss save</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="0-lives">A</kbd>
+          </button>
+          <button class="upgrade-card" type="button" data-player="0" data-upgrade="wider">
+            <div class="upgrade-icon">↔️</div>
+            <div class="upgrade-info">
+              <b>Wider Paddle</b>
+              <small>+20% width</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="0-wider">S</kbd>
+          </button>
+          <button class="upgrade-card" type="button" data-player="0" data-upgrade="luck">
+            <div class="upgrade-icon">🍀</div>
+            <div class="upgrade-info">
+              <b>Better Luck</b>
+              <small>More good bubbles</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="0-luck">D</kbd>
+          </button>
+        </div>
+      </div>
     </div>
   </section>
 

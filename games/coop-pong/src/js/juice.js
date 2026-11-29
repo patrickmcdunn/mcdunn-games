@@ -113,6 +113,17 @@
         fx.slowmo(0.4, 0.5);
         audio.milestone();
       })
+      .on('roundComplete', ({ round }) => {
+        fx.announce(`ROUND ${round} CLEAR!`, '#ffd319', 'Upgrade your team');
+        const palette = [colors.players[0], colors.players[1], '#ffd319', '#1fffb0'];
+        palette.forEach((c, i) => {
+          fx.burst(W * (0.2 + 0.2 * i), game.height * 0.5, c, 32, { speed: 650, life: 1.2, gravity: 260, drag: 2 });
+        });
+        fx.ring(W / 2, game.height / 2, '#ffd319', 460, 0.9, 12);
+        fx.shake(0.45);
+        fx.flash('#ffd319', 0.22);
+        audio.roundComplete();
+      })
       .on('gameOver', ({ paddle, x, y, isBest }) => {
         const up = paddle.ny > 0 ? Math.PI / 2 : -Math.PI / 2;
         const inY = y + paddle.ny * 8;

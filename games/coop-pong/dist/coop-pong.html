@@ -1,4 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Cooperative Pong</title>
+<style>:root{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}</style>
 <style>
 /* Monoton and Chakra Petch, SIL Open Font License 1.1 (via @fontsource) */
 @font-face{font-family:'Monoton';font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}
@@ -242,10 +252,168 @@ button:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
   pointer-events: none;
 }
 
+/* ---------- upgrades ---------- */
+
+.upgrade-panel {
+  width: min(100%, 28em);
+  gap: 0.9em;
+}
+
+.upgrade-header h2 {
+  font-size: 1.6em;
+  color: var(--gold);
+  text-shadow: 0 0 16px rgba(255, 211, 25, 0.7);
+}
+
+.upgrade-player-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: 0.7em;
+  border-radius: 0.9em;
+  background: rgba(14, 8, 38, 0.7);
+  border: 1px solid var(--line);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.upgrade-player-section[data-player="1"] {
+  border-color: rgba(255, 46, 151, 0.4);
+}
+.upgrade-player-section[data-player="0"] {
+  border-color: rgba(25, 240, 255, 0.4);
+}
+
+.upgrade-player-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.player-tag.p1-tag { color: var(--p1); text-shadow: 0 0 10px var(--p1); }
+.player-tag.p2-tag { color: var(--p2); text-shadow: 0 0 10px var(--p2); }
+
+.upgrade-status {
+  font-size: 0.85em;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.upgrade-status.is-ready {
+  color: #1fffb0;
+  text-shadow: 0 0 8px #1fffb0;
+}
+
+.upgrade-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5em;
+}
+
+.upgrade-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7em 0.35em 0.5em;
+  min-height: 96px;
+  border: 1px solid var(--line);
+  border-radius: 0.7em;
+  background: rgba(24, 15, 60, 0.8);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.upgrade-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--ink);
+  box-shadow: 0 0 14px rgba(238, 242, 255, 0.3);
+}
+
+.upgrade-card:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.upgrade-card[data-player="1"]:hover:not(:disabled) {
+  border-color: var(--p2);
+  box-shadow: 0 0 16px -2px var(--p2);
+}
+.upgrade-card[data-player="0"]:hover:not(:disabled) {
+  border-color: var(--p1);
+  box-shadow: 0 0 16px -2px var(--p1);
+}
+
+.upgrade-card.is-selected {
+  transform: scale(1.02);
+  cursor: default;
+}
+
+.upgrade-card[data-player="1"].is-selected {
+  border: 2px solid var(--p2);
+  background: rgba(255, 46, 151, 0.22);
+  box-shadow: 0 0 20px 0 var(--p2), inset 0 0 12px rgba(255, 46, 151, 0.3);
+}
+
+.upgrade-card[data-player="0"].is-selected {
+  border: 2px solid var(--p1);
+  background: rgba(25, 240, 255, 0.22);
+  box-shadow: 0 0 20px 0 var(--p1), inset 0 0 12px rgba(25, 240, 255, 0.3);
+}
+
+.upgrade-card:disabled:not(.is-selected) {
+  opacity: 0.42;
+  cursor: default;
+  filter: grayscale(0.5);
+}
+
+.upgrade-icon {
+  font-size: 1.6em;
+  line-height: 1;
+  margin-bottom: 0.2em;
+}
+
+.upgrade-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+}
+
+.upgrade-info b {
+  font-size: 0.88em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.upgrade-info small {
+  font-size: 0.72em;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.upgrade-key {
+  display: inline-block;
+  margin-top: 0.4em;
+  padding: 0.15em 0.5em;
+  font-family: var(--font);
+  font-size: 0.75em;
+  font-weight: 700;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--line);
+  color: var(--gold);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .panel, .title .b, .btn.primary, .newbest { animation: none; }
 }
 </style>
+</head>
+<body>
 <main id="app">
   <canvas id="field" aria-label="Cooperative Pong playfield"></canvas>
 
@@ -298,6 +466,15 @@ button:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
         <small id="lives-note"></small>
       </div>
       <div class="setting">
+        <span>Round length</span>
+        <div class="seg stepper">
+          <button type="button" data-round-step="-5" aria-label="Fewer bounces">−</button>
+          <output id="round-value">15</output>
+          <button type="button" data-round-step="5" aria-label="More bounces">+</button>
+        </div>
+        <small id="round-note"></small>
+      </div>
+      <div class="setting">
         <span>Sound</span>
         <div class="seg" role="group" aria-label="Sound">
           <button type="button" data-setting="sound" data-value="on">On</button>
@@ -312,6 +489,83 @@ button:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
         </div>
       </div>
       <button class="btn primary" type="button" data-action="done" data-focus>Done</button>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="upgrade" hidden>
+    <div class="panel boxed upgrade-panel">
+      <div class="upgrade-header">
+        <h2 id="upgrade-title">Round 1 Complete!</h2>
+        <p class="lede">Choose your team upgrades</p>
+      </div>
+
+      <!-- Player 2 (Top) -->
+      <div class="upgrade-player-section" data-player="1">
+        <div class="upgrade-player-header">
+          <span class="player-tag p2-tag">PLAYER 2</span>
+          <span class="upgrade-status" id="p2-upgrade-status">Choose 1</span>
+        </div>
+        <div class="upgrade-choices">
+          <button class="upgrade-card" type="button" data-player="1" data-upgrade="lives">
+            <div class="upgrade-icon">❤️</div>
+            <div class="upgrade-info">
+              <b>Extra Life</b>
+              <small>+1 miss save</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="1-lives">←</kbd>
+          </button>
+          <button class="upgrade-card" type="button" data-player="1" data-upgrade="wider">
+            <div class="upgrade-icon">↔️</div>
+            <div class="upgrade-info">
+              <b>Wider Paddle</b>
+              <small>+20% width</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="1-wider">↓</kbd>
+          </button>
+          <button class="upgrade-card" type="button" data-player="1" data-upgrade="luck">
+            <div class="upgrade-icon">🍀</div>
+            <div class="upgrade-info">
+              <b>Better Luck</b>
+              <small>More good bubbles</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="1-luck">→</kbd>
+          </button>
+        </div>
+      </div>
+
+      <!-- Player 1 (Bottom) -->
+      <div class="upgrade-player-section" data-player="0">
+        <div class="upgrade-player-header">
+          <span class="player-tag p1-tag">PLAYER 1</span>
+          <span class="upgrade-status" id="p1-upgrade-status">Choose 1</span>
+        </div>
+        <div class="upgrade-choices">
+          <button class="upgrade-card" type="button" data-player="0" data-upgrade="lives">
+            <div class="upgrade-icon">❤️</div>
+            <div class="upgrade-info">
+              <b>Extra Life</b>
+              <small>+1 miss save</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="0-lives">A</kbd>
+          </button>
+          <button class="upgrade-card" type="button" data-player="0" data-upgrade="wider">
+            <div class="upgrade-icon">↔️</div>
+            <div class="upgrade-info">
+              <b>Wider Paddle</b>
+              <small>+20% width</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="0-wider">S</kbd>
+          </button>
+          <button class="upgrade-card" type="button" data-player="0" data-upgrade="luck">
+            <div class="upgrade-icon">🍀</div>
+            <div class="upgrade-info">
+              <b>Better Luck</b>
+              <small>More good bubbles</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="0-luck">D</kbd>
+          </button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -352,6 +606,18 @@ window.CP = window.CP || {};
 CP.CONFIG = {
   field: { width: 600, minHeight: 1000, maxHeight: 1300 },
 
+  round: {
+    defaultHits: 15,
+    minHits: 5,
+    maxHits: 50,
+    step: 5,
+    hitsPerRound: 15,
+    baseStartSpeed: 500,
+    speedPerRound: 35,       // base speed ticks up 35 units per round
+    intraRoundRamp: 240,     // speed builds over the bounces in each round
+    maxSpeed: 1200
+  },
+
   paddle: {
     width: 134,
     height: 18,
@@ -365,8 +631,8 @@ CP.CONFIG = {
   ball: {
     radius: 13,
     startSpeed: 500,
-    maxSpeed: 1150,
-    speedCurve: 42,     // bounces needed to cover ~63% of the speed range
+    maxSpeed: 1200,
+    speedCurve: 42,
     maxBounceAngle: Math.PI / 3,
     minVertical: 0.45,  // smallest vertical share of the direction vector
     maxBalls: 3,
@@ -377,14 +643,11 @@ CP.CONFIG = {
 
   bubble: {
     radius: 34,
-    band: [0.2, 0.8],   // central 60% of the field height
-    min: 1,             // never fewer than this on the field
-    firstDelay: 0.6,
-    delay: [0.7, 1.8],  // pause before each extra bubble
-    lifetime: 13,
-    armTime: 0.3,
-    // [score reached, bubbles allowed at once]
-    caps: [[0, 3], [15, 4], [35, 5]]
+    driftSpeed: [45, 65], // units per second (slow side-to-side drift)
+    armTime: 0.4,
+    lifetime: 28,         // ample lifetime for calm side-to-side drift
+    firstDelay: 1.2,      // initial pause before bubble spawns on a side
+    hitPause: 5.0         // pause after 1 bubble gets hit before next one appears on that side
   },
 
   obstacle: {
@@ -393,7 +656,6 @@ CP.CONFIG = {
     bob: 14,
     firstDelay: 1.5,
     delay: [1.5, 4],
-    // [score reached, shapes allowed at once]; at most one per lane
     caps: [[0, 1], [8, 2]]
   },
 
@@ -470,6 +732,7 @@ CP.CONFIG = {
         controls: media('(pointer: coarse)') ? 'touch' : 'keys',
         p1Keys: 'wasd',
         lives: 0,
+        roundLength: 15,
         sound: true,
         effects: media('(prefers-reduced-motion: reduce)') ? 'reduced' : 'full'
       };
@@ -480,6 +743,7 @@ CP.CONFIG = {
       if (!KEY_SCHEMES[v.p1Keys]) v.p1Keys = defaults.p1Keys;
       if (v.effects !== 'full' && v.effects !== 'reduced') v.effects = defaults.effects;
       v.lives = clamp(Math.round(Number(v.lives) || 0), CP.CONFIG.lives.min, CP.CONFIG.lives.max);
+      v.roundLength = clamp(Math.round(Number(v.roundLength) || 15), 5, 50);
       v.sound = v.sound !== false;
       this.best = storage.get(BEST_KEY, {}) || {};
     }
@@ -488,6 +752,7 @@ CP.CONFIG = {
 
     set(name, value) {
       if (name === 'lives') value = clamp(value, CP.CONFIG.lives.min, CP.CONFIG.lives.max);
+      if (name === 'roundLength') value = clamp(value, 5, 50);
       if (this.values[name] === value) return;
       this.values[name] = value;
       storage.set(KEY, this.values);
@@ -554,7 +819,7 @@ CP.CONFIG = {
   const ring = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); };
 
   Modifiers.register({
-    id: 'reverse', name: 'Reverse', color: '#b967ff',
+    id: 'reverse', name: 'Reverse', color: '#b967ff', type: 'negative',
     icon(c) {
       line(c, [-0.35, 0.65, -0.35, -0.6]); line(c, [-0.65, -0.28, -0.35, -0.65, -0.05, -0.28]);
       line(c, [0.35, -0.65, 0.35, 0.6]); line(c, [0.05, 0.28, 0.35, 0.65, 0.65, 0.28]);
@@ -566,7 +831,7 @@ CP.CONFIG = {
   });
 
   Modifiers.register({
-    id: 'speed', name: 'Speed Up', color: '#ff5b2e', weight: 1,
+    id: 'speed', name: 'Speed Up', color: '#ff5b2e', weight: 1, type: 'negative',
     duration: 6, speedScale: 1.35, cancels: ['slow'],
     icon(c) {
       line(c, [-0.65, -0.5, -0.12, 0, -0.65, 0.5]);
@@ -576,7 +841,7 @@ CP.CONFIG = {
   });
 
   Modifiers.register({
-    id: 'zigzag', name: 'Zigzag', color: '#7dff3c',
+    id: 'zigzag', name: 'Zigzag', color: '#7dff3c', type: 'negative',
     icon(c) { line(c, [-0.72, 0.28, -0.36, -0.36, 0, 0.36, 0.36, -0.36, 0.72, 0.28]); },
     sound(a) { [520, 780, 520, 780, 520].forEach((f, i) => a.tone({ type: 'triangle', from: f, dur: 0.07, delay: i * 0.055, gain: 0.3 })); },
     apply(game, ball) {
@@ -585,7 +850,7 @@ CP.CONFIG = {
   });
 
   Modifiers.register({
-    id: 'random', name: 'Random Direction', color: '#ffd319',
+    id: 'random', name: 'Random Direction', color: '#ffd319', type: 'negative',
     icon(c) {
       c.font = "700 1.5px 'Chakra Petch', sans-serif";
       c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -603,14 +868,14 @@ CP.CONFIG = {
   });
 
   Modifiers.register({
-    id: 'slow', name: 'Slow Motion', color: '#3d8bff',
+    id: 'slow', name: 'Slow Motion', color: '#3d8bff', type: 'positive',
     duration: 5.5, speedScale: 0.55, cancels: ['speed'],
     icon(c) { ring(c, 0, 0, 0.66); line(c, [0, -0.42, 0, 0, 0.32, 0.2]); },
     sound(a) { a.tone({ type: 'sine', from: 700, to: 120, dur: 0.7, gain: 0.35 }); a.tone({ type: 'triangle', from: 350, to: 60, dur: 0.7, gain: 0.2 }); }
   });
 
   Modifiers.register({
-    id: 'split', name: 'Split', color: '#ff4df0', weight: 0.65,
+    id: 'split', name: 'Split', color: '#ff4df0', weight: 0.65, type: 'negative',
     icon(c) {
       line(c, [0, 0.7, 0, 0.1]); line(c, [0, 0.1, -0.42, -0.34]); line(c, [0, 0.1, 0.42, -0.34]);
       dot(c, -0.45, -0.42, 0.23); dot(c, 0.45, -0.42, 0.23);
@@ -621,7 +886,7 @@ CP.CONFIG = {
   });
 
   Modifiers.register({
-    id: 'gravity', name: 'Gravity', color: '#8f7bff',
+    id: 'gravity', name: 'Gravity', color: '#8f7bff', type: 'negative',
     duration: 6,
     icon(c) {
       c.beginPath(); c.arc(0, -0.05, 0.52, Math.PI, 0, true); c.stroke();
@@ -642,7 +907,7 @@ CP.CONFIG = {
   });
 
   Modifiers.register({
-    id: 'mini', name: 'Mini Paddles', color: '#ff9a1f',
+    id: 'mini', name: 'Mini Paddles', color: '#ff9a1f', type: 'negative',
     duration: 7, paddleScale: 0.62, cancels: ['mega'],
     icon(c) {
       line(c, [-0.78, 0, -0.34, 0]); line(c, [-0.54, -0.25, -0.28, 0, -0.54, 0.25]);
@@ -652,7 +917,7 @@ CP.CONFIG = {
   });
 
   Modifiers.register({
-    id: 'mega', name: 'Mega Paddles', color: '#1fffb0',
+    id: 'mega', name: 'Mega Paddles', color: '#1fffb0', type: 'positive',
     duration: 8, paddleScale: 1.55, cancels: ['mini'],
     icon(c) {
       line(c, [-0.2, 0, -0.72, 0]); line(c, [-0.48, -0.26, -0.76, 0, -0.48, 0.26]);
@@ -662,7 +927,7 @@ CP.CONFIG = {
   });
 
   Modifiers.register({
-    id: 'shield', name: 'Shield', color: '#6fe9ff', weight: 0.8,
+    id: 'shield', name: 'Shield', color: '#6fe9ff', weight: 0.8, type: 'positive',
     icon(c) {
       c.beginPath();
       c.moveTo(0, -0.72); c.lineTo(0.6, -0.45); c.quadraticCurveTo(0.56, 0.36, 0, 0.74);
@@ -677,7 +942,7 @@ CP.CONFIG = {
   });
 
   Modifiers.register({
-    id: 'ghost', name: 'Ghost Ball', color: '#d5ddff',
+    id: 'ghost', name: 'Ghost Ball', color: '#d5ddff', type: 'negative',
     icon(c) {
       c.beginPath();
       c.moveTo(-0.52, 0.62); c.lineTo(-0.52, -0.1);
@@ -691,7 +956,7 @@ CP.CONFIG = {
   });
 
   Modifiers.register({
-    id: 'wild', name: 'Wild Bounce', color: '#ff2f56',
+    id: 'wild', name: 'Wild Bounce', color: '#ff2f56', type: 'negative',
     icon(c) {
       c.beginPath();
       for (let i = 0; i < 16; i++) {
@@ -742,11 +1007,14 @@ CP.CONFIG = {
       this.vx = 0;
       this.target = null;
       this.height = CP.CONFIG.paddle.height;
-      this.sizeSpring = new Spring(260, 15, CP.CONFIG.paddle.width);
+      this.baseWidth = CP.CONFIG.paddle.width;
+      this.upgrades = { lives: 0, wider: 0, luck: 0 };
+      this.sizeSpring = new Spring(260, 15, this.baseWidth);
       this.recoil = new Spring(420, 17, 0);
       this.flash = 0;
       this.shield = false;
       this.lives = 0;
+      this.maxLives = 0;
     }
 
     get width() { return Math.max(30, this.sizeSpring.x); }
@@ -760,8 +1028,26 @@ CP.CONFIG = {
       this.x = CP.CONFIG.field.width / 2;
       this.vx = 0; this.target = null; this.flash = 0;
       this.shield = false; this.lives = lives;
-      this.sizeSpring.rest = CP.CONFIG.paddle.width;
+      this.maxLives = lives;
+      this.upgrades = { lives: 0, wider: 0, luck: 0 };
+      this.baseWidth = CP.CONFIG.paddle.width;
+      this.sizeSpring.rest = this.baseWidth;
       this.sizeSpring.reset(); this.recoil.reset();
+    }
+
+    applyUpgrade(type) {
+      if (type === 'lives') {
+        this.upgrades.lives++;
+        this.lives++;
+        this.maxLives = Math.max(this.maxLives || 0, this.lives);
+      } else if (type === 'wider') {
+        this.upgrades.wider++;
+        this.baseWidth = CP.CONFIG.paddle.width * (1 + this.upgrades.wider * 0.2);
+        this.sizeSpring.rest = this.baseWidth;
+        this.sizeSpring.kick(120);
+      } else if (type === 'luck') {
+        this.upgrades.luck++;
+      }
     }
 
     hit() {
@@ -774,7 +1060,7 @@ CP.CONFIG = {
     update(dt, axis, scale) {
       const cfg = CP.CONFIG.paddle;
       const prev = this.x;
-      this.sizeSpring.rest = cfg.width * scale;
+      this.sizeSpring.rest = this.baseWidth * scale;
       this.sizeSpring.update(dt);
       this.recoil.update(dt);
       this.flash = Math.max(0, this.flash - dt * 4);
@@ -881,10 +1167,13 @@ CP.CONFIG = {
   }
 
   class Bubble {
-    constructor(def, x, y) {
+    constructor(def, side = 0, x = 300, y = 500, vx = 55) {
       this.def = def;
-      this.baseX = x; this.baseY = y;
-      this.x = x; this.y = y;
+      this.side = side; // 0 = Player 1 half (bottom), 1 = Player 2 half (top)
+      this.baseY = y;
+      this.x = x;
+      this.y = y;
+      this.vx = vx;
       this.r = CP.CONFIG.bubble.radius;
       this.age = 0;
       this.phase = rand(TAU);
@@ -893,8 +1182,14 @@ CP.CONFIG = {
     get expired() { return this.age >= CP.CONFIG.bubble.lifetime; }
     update(dt) {
       this.age += dt;
-      this.x = this.baseX + Math.sin(this.age * 1.4 + this.phase) * 9;
-      this.y = this.baseY + Math.cos(this.age * 1.9 + this.phase) * 6;
+      this.x += this.vx * dt;
+      const margin = this.r + 26;
+      if (this.x <= margin && this.vx < 0) {
+        this.vx = Math.abs(this.vx);
+      } else if (this.x >= CP.CONFIG.field.width - margin && this.vx > 0) {
+        this.vx = -Math.abs(this.vx);
+      }
+      this.y = this.baseY + Math.sin(this.age * 1.2 + this.phase) * 6;
     }
   }
 
@@ -973,15 +1268,16 @@ CP.CONFIG = {
   }
 
   class Obstacle {
-    constructor(shape, lane, x, y, vx) {
+    constructor(shape, lane, x, y, vx = 0, isStatic = true) {
       this.shape = shape;
       this.lane = lane;
       this.x = x;
       this.baseY = y;
       this.y = y;
       this.vx = vx;
+      this.isStatic = isStatic;
       this.angle = rand(TAU);
-      this.spin = rand(0.25, 0.7) * (Math.random() < 0.5 ? -1 : 1);
+      this.spin = isStatic ? 0 : rand(0.25, 0.7) * (Math.random() < 0.5 ? -1 : 1);
       this.age = 0;
       this.phase = rand(TAU);
       this.flash = 0;
@@ -989,17 +1285,20 @@ CP.CONFIG = {
       this.bump = new CP.Spring(420, 15, 0);
     }
 
-    /** True once it has drifted fully off the far side. */
+    /** True once it has drifted fully off the far side. Fixed shapes never leave. */
     get gone() {
+      if (this.isStatic) return false;
       const reach = this.shape.reach;
       return this.vx > 0 ? this.x - reach > CP.CONFIG.field.width : this.x + reach < 0;
     }
 
     update(dt) {
       this.age += dt;
-      this.x += this.vx * dt;
-      this.y = this.baseY + Math.sin(this.age * 0.9 + this.phase) * CP.CONFIG.obstacle.bob;
-      this.angle += this.spin * dt;
+      if (!this.isStatic) {
+        this.x += this.vx * dt;
+        this.y = this.baseY + Math.sin(this.age * 0.9 + this.phase) * CP.CONFIG.obstacle.bob;
+        this.angle += this.spin * dt;
+      }
       this.flash = Math.max(0, this.flash - dt * 3.5);
       this.cooldown = Math.max(0, this.cooldown - dt);
       this.bump.update(dt);
@@ -1052,7 +1351,62 @@ CP.CONFIG = {
     }
   }
 
-  Object.assign(CP, { SHAPES, Obstacle });
+  const getShapeById = (id) => SHAPES.find((s) => s.id === id) || SHAPES[0];
+
+  function getRoundTopography(round, fieldWidth, fieldHeight) {
+    if (round <= 1) return []; // Round 1 is always empty of shapes
+
+    const W = fieldWidth;
+    const H = fieldHeight;
+    // Layout sequence loops every 6 rounds with variations
+    const cycle = ((round - 2) % 6) + 2;
+
+    const layouts = {
+      2: [
+        { shapeId: 'pill', x: W * 0.26, y: H * 0.5, angle: 0 },
+        { shapeId: 'pill', x: W * 0.74, y: H * 0.5, angle: 0 }
+      ],
+      3: [
+        { shapeId: 'block', x: W * 0.28, y: H * 0.4, angle: 0.2 },
+        { shapeId: 'diamond', x: W * 0.72, y: H * 0.6, angle: 0 }
+      ],
+      4: [
+        { shapeId: 'triangle', x: W * 0.5, y: H * 0.35, angle: Math.PI },
+        { shapeId: 'hexagon', x: W * 0.25, y: H * 0.65, angle: 0 },
+        { shapeId: 'hexagon', x: W * 0.75, y: H * 0.65, angle: 0 }
+      ],
+      5: [
+        { shapeId: 'diamond', x: W * 0.5, y: H * 0.34, angle: 0 },
+        { shapeId: 'diamond', x: W * 0.5, y: H * 0.66, angle: 0 },
+        { shapeId: 'pill', x: W * 0.22, y: H * 0.5, angle: Math.PI / 2 },
+        { shapeId: 'pill', x: W * 0.78, y: H * 0.5, angle: Math.PI / 2 }
+      ],
+      6: [
+        { shapeId: 'block', x: W * 0.28, y: H * 0.37, angle: 0 },
+        { shapeId: 'block', x: W * 0.72, y: H * 0.37, angle: 0 },
+        { shapeId: 'hexagon', x: W * 0.28, y: H * 0.63, angle: Math.PI / 6 },
+        { shapeId: 'hexagon', x: W * 0.72, y: H * 0.63, angle: Math.PI / 6 }
+      ],
+      7: [
+        { shapeId: 'triangle', x: W * 0.24, y: H * 0.36, angle: Math.PI / 4 },
+        { shapeId: 'triangle', x: W * 0.76, y: H * 0.36, angle: -Math.PI / 4 },
+        { shapeId: 'diamond', x: W * 0.5, y: H * 0.35, angle: 0 },
+        { shapeId: 'pill', x: W * 0.5, y: H * 0.65, angle: 0 },
+        { shapeId: 'block', x: W * 0.24, y: H * 0.64, angle: 0 },
+        { shapeId: 'block', x: W * 0.76, y: H * 0.64, angle: 0 }
+      ]
+    };
+
+    const specs = layouts[cycle] || layouts[2];
+    return specs.map((spec, i) => {
+      const shape = getShapeById(spec.shapeId);
+      const obs = new Obstacle(shape, i, spec.x, spec.y, 0, true);
+      obs.angle = spec.angle !== undefined ? spec.angle : rand(TAU);
+      return obs;
+    });
+  }
+
+  Object.assign(CP, { SHAPES, Obstacle, getRoundTopography });
 })(window.CP);
 
 /*
@@ -1248,15 +1602,17 @@ CP.CONFIG = {
     reset() {
       const lives = this.settings.get('lives');
       this.startLives = lives;
+      this.round = 1;
+      this.roundHits = 0;
+      this.hitsPerRound = this.settings.get('roundLength') || (CP.CONFIG.round && CP.CONFIG.round.defaultHits) || 15;
+      this.pendingUpgrades = [null, null];
       this.paddles.forEach((p) => { p.reset(lives); p.place(this.height); });
       this.score = 0;
       this.bestAtStart = this.settings.getBest(lives);
       this.balls = [];
       this.bubbles = [];
-      this.obstacles = [];
-      this.obstacleTimer = CP.CONFIG.obstacle.firstDelay;
-      // The two lanes drift in opposite directions; which way varies per game.
-      this.laneDirection = sign();
+      this.sideCooldown = [CP.CONFIG.bubble.firstDelay, CP.CONFIG.bubble.firstDelay + 1.4];
+      this.setupTopography(1);
       this.ghosts = [];
       this.effects = [];
       this.wild = false;
@@ -1266,6 +1622,14 @@ CP.CONFIG = {
       this.timer = 0;
       this.serveDuration = CP.CONFIG.serve.first;
       this.loser = null;
+    }
+
+    setupTopography(round) {
+      if (CP.getRoundTopography) {
+        this.obstacles = CP.getRoundTopography(round, CP.CONFIG.field.width, this.height);
+      } else {
+        this.obstacles = [];
+      }
     }
 
     start() {
@@ -1299,8 +1663,12 @@ CP.CONFIG = {
 
     /** Ball speed in units per second, including field size and active effects. */
     ballSpeed() {
-      const c = CP.CONFIG.ball;
-      const base = c.startSpeed + (c.maxSpeed - c.startSpeed) * (1 - Math.exp(-this.score / c.speedCurve));
+      const cfg = CP.CONFIG.round || { hitsPerRound: 30, baseStartSpeed: 500, speedPerRound: 35, intraRoundRamp: 260, maxSpeed: 1200 };
+      const progress = clamp(this.roundHits / this.hitsPerRound, 0, 1);
+      // Base difficulty ticks up a bit each round, then ramps up throughout the round of 30 hits
+      const roundStart = Math.min(cfg.maxSpeed - 220, cfg.baseStartSpeed + (this.round - 1) * cfg.speedPerRound);
+      const roundPeak = Math.min(cfg.maxSpeed, roundStart + cfg.intraRoundRamp + (this.round - 1) * 10);
+      const base = roundStart + (roundPeak - roundStart) * Math.pow(progress, 0.85);
       // Taller fields get proportionally faster balls so rally timing matches on every screen.
       const sizeFactor = (this.height - 128) / (CP.CONFIG.field.minHeight - 128);
       return base * sizeFactor * this.speedMul;
@@ -1325,6 +1693,9 @@ CP.CONFIG = {
 
     activate(def, ball, bubble) {
       this.lastModifier = def.id;
+      if (bubble && bubble.side !== undefined && this.sideCooldown) {
+        this.sideCooldown[bubble.side] = CP.CONFIG.bubble.hitPause;
+      }
       // Announce first, so listeners see the bubble's position before it changes the ball.
       this.events.emit('modifier', { def, ball, x: bubble ? bubble.x : ball.x, y: bubble ? bubble.y : ball.y });
       if (def.duration) this.addEffect(def);
@@ -1387,15 +1758,15 @@ CP.CONFIG = {
       if (this.ghosts.length > 3) this.ghosts.shift();
     }
 
-    /* ---------- bubbles ---------- */
+    /* ---------- bubbles (1 per side, slow drifting, paced) ---------- */
 
     bubbleCap() {
-      let cap = 1;
-      for (const [score, n] of CP.CONFIG.bubble.caps) if (this.score >= score) cap = n;
-      return cap;
+      return 2;
     }
 
-    spawnBubble(forcedId) {
+    spawnBubbleForSide(side, forcedId) {
+      if (this.bubbles.some((b) => b.side === side)) return null;
+
       const cfg = CP.CONFIG.bubble;
       const W = CP.CONFIG.field.width;
       const active = this.bubbles.map((b) => b.def.id);
@@ -1403,86 +1774,90 @@ CP.CONFIG = {
         !active.includes(d.id) && d.id !== this.lastModifier && (!d.canSpawn || d.canSpawn(this)));
       if (forcedId) pool = [CP.Modifiers.byId[forcedId]];
       if (!pool.length) return null;
-      const def = weightedPick(pool);
 
-      const margin = cfg.radius + 16;
-      const top = this.height * cfg.band[0] + cfg.radius;
-      const bottom = this.height * cfg.band[1] - cfg.radius;
-      for (let attempt = 0; attempt < 30; attempt++) {
-        const x = rand(margin, W - margin);
-        const y = rand(top, bottom);
-        // Never appear on top of a ball, another bubble or a shape.
-        const clear = this.balls.every((b) => Math.hypot(b.x - x, b.y - y) > 150) &&
-          this.bubbles.every((b) => Math.hypot(b.x - x, b.y - y) > 120) &&
-          this.obstacles.every((o) => Math.hypot(o.x - x, o.y - y) > o.shape.reach + cfg.radius);
-        if (clear) {
-          const bubble = new CP.Bubble(def, x, y);
-          this.bubbles.push(bubble);
-          this.events.emit('bubbleSpawn', { bubble });
-          return bubble;
+      // Better luck scaling: increases positive modifiers and decreases negative ones
+      const teamLuck = (this.paddles[0].upgrades ? this.paddles[0].upgrades.luck : 0) +
+                       (this.paddles[1].upgrades ? this.paddles[1].upgrades.luck : 0);
+      let candidatePool = pool;
+      if (teamLuck > 0 && !forcedId) {
+        candidatePool = pool.map((def) => {
+          let w = def.weight || 1;
+          if (def.type === 'positive') {
+            w *= (1 + teamLuck * 0.75);
+          } else if (def.type === 'negative') {
+            w /= (1 + teamLuck * 0.4);
+          }
+          return Object.assign({}, def, { weight: w });
+        });
+      }
+      const def = weightedPick(candidatePool);
+
+      // Side 0 = Player 1 half (bottom, ~0.65 of field height)
+      // Side 1 = Player 2 half (top, ~0.35 of field height)
+      const targetY = side === 1 ? this.height * 0.35 : this.height * 0.65;
+      const startLeft = Math.random() < 0.5;
+      const margin = cfg.radius + 32;
+      const x = startLeft ? margin : W - margin;
+      const speed = rand(...cfg.driftSpeed);
+      const vx = (startLeft ? 1 : -1) * speed;
+
+      const bubble = new CP.Bubble(def, side, x, targetY, vx);
+      this.bubbles.push(bubble);
+      this.events.emit('bubbleSpawn', { bubble });
+      return bubble;
+    }
+
+    spawnBubble(forcedId) {
+      for (const side of [0, 1]) {
+        if (!this.bubbles.some((b) => b.side === side)) {
+          return this.spawnBubbleForSide(side, forcedId);
         }
       }
       return null;
     }
 
-    /** Tops the field back up to the minimum straight away. */
     fillBubbles() {
-      while (this.bubbles.length < CP.CONFIG.bubble.min) {
-        if (!this.spawnBubble()) break;
+      if (!this.sideCooldown) this.sideCooldown = [0, 0];
+      for (const side of [0, 1]) {
+        if (!this.bubbles.some((b) => b.side === side) && this.sideCooldown[side] <= 0) {
+          this.spawnBubbleForSide(side);
+        }
       }
     }
 
     updateBubbles(dt) {
+      if (!this.sideCooldown) this.sideCooldown = [0, 0];
       for (const b of this.bubbles) b.update(dt);
       const gone = this.bubbles.filter((b) => b.expired);
       if (gone.length) {
         this.bubbles = this.bubbles.filter((b) => !b.expired);
-        gone.forEach((bubble) => this.events.emit('bubbleExpire', { bubble }));
+        gone.forEach((bubble) => {
+          this.events.emit('bubbleExpire', { bubble });
+          if (bubble.side !== undefined) {
+            this.sideCooldown[bubble.side] = rand(3.5, 5.0);
+          }
+        });
       }
-      this.fillBubbles();
-      if (this.bubbles.length < this.bubbleCap()) {
-        this.bubbleTimer -= dt;
-        if (this.bubbleTimer <= 0) {
-          const spawned = this.spawnBubble();
-          const [a, b] = CP.CONFIG.bubble.delay;
-          this.bubbleTimer = spawned ? rand(a, b) : 0.3;
+
+      // Check each player's side: at most 1 bubble per side, respecting the pause after a hit
+      for (const side of [0, 1]) {
+        const hasBubble = this.bubbles.some((b) => b.side === side);
+        if (!hasBubble) {
+          this.sideCooldown[side] -= dt;
+          if (this.sideCooldown[side] <= 0) {
+            const spawned = this.spawnBubbleForSide(side);
+            if (!spawned) {
+              this.sideCooldown[side] = 1.0;
+            }
+          }
         }
       }
     }
 
-    /* ---------- drifting shapes ---------- */
-
-    obstacleCap() {
-      let cap = 0;
-      for (const [score, n] of CP.CONFIG.obstacle.caps) if (this.score >= score) cap = n;
-      return Math.min(cap, CP.CONFIG.obstacle.lanes.length);
-    }
-
-    spawnObstacle() {
-      const cfg = CP.CONFIG.obstacle;
-      const free = cfg.lanes.map((_, i) => i).filter((i) => !this.obstacles.some((o) => o.lane === i));
-      if (!free.length) return null;
-      const lane = free[Math.floor(rand(free.length))];
-      const inUse = this.obstacles.map((o) => o.shape);
-      const pool = CP.SHAPES.filter((s) => !inUse.includes(s));
-      const shape = pool[Math.floor(rand(pool.length))];
-      const direction = lane % 2 ? -this.laneDirection : this.laneDirection;
-      const x = direction > 0 ? -shape.reach : CP.CONFIG.field.width + shape.reach;
-      const obstacle = new CP.Obstacle(shape, lane, x, this.height * cfg.lanes[lane], direction * rand(...cfg.speed));
-      this.obstacles.push(obstacle);
-      return obstacle;
-    }
+    /* ---------- topography shapes ---------- */
 
     updateObstacles(dt) {
       for (const o of this.obstacles) o.update(dt);
-      this.obstacles = this.obstacles.filter((o) => !o.gone);
-      if (this.obstacles.length < this.obstacleCap()) {
-        this.obstacleTimer -= dt;
-        if (this.obstacleTimer <= 0) {
-          this.spawnObstacle();
-          this.obstacleTimer = rand(...CP.CONFIG.obstacle.delay);
-        }
-      }
     }
 
     /* ---------- rally ---------- */
@@ -1505,10 +1880,56 @@ CP.CONFIG = {
       ball.rattle = 0;
       this.stagger(ball, this.paddles[1 - paddle.player]);
       this.score++;
+      this.roundHits++;
       this.settings.setBest(this.startLives, this.score);
-      const data = { paddle, ball, score: this.score, x: ball.x, y: paddle.y + paddle.ny * paddle.height / 2, wild: wasWild };
+      const data = { paddle, ball, score: this.score, roundHits: this.roundHits, round: this.round, x: ball.x, y: paddle.y + paddle.ny * paddle.height / 2, wild: wasWild };
       this.events.emit('bounce', data);
       if (this.score % CP.CONFIG.milestoneEvery === 0) this.events.emit('milestone', { score: this.score });
+
+      if (this.roundHits >= this.hitsPerRound) {
+        this.completeRound();
+      }
+    }
+
+    completeRound() {
+      this.pendingUpgrades = [null, null];
+      this.balls = [];
+      this.ghosts = [];
+      this.effects = [];
+      this.wild = false;
+      this.speedMul = 1;
+      this.setState('upgrade');
+      this.events.emit('roundComplete', { round: this.round, score: this.score });
+    }
+
+    chooseUpgrade(player, upgradeType) {
+      if (this.state !== 'upgrade') return false;
+      if (this.pendingUpgrades[player]) return false;
+      this.pendingUpgrades[player] = upgradeType;
+      this.paddles[player].applyUpgrade(upgradeType);
+      this.events.emit('upgradeChosen', { player, upgrade: upgradeType });
+
+      if (this.pendingUpgrades[0] && this.pendingUpgrades[1]) {
+        this.events.emit('allUpgradesChosen', {
+          upgrades: this.pendingUpgrades.slice(),
+          nextRound: this.round + 1
+        });
+        setTimeout(() => {
+          if (this.state !== 'upgrade') return;
+          this.nextRound();
+        }, 900);
+      }
+      return true;
+    }
+
+    nextRound() {
+      this.round++;
+      this.roundHits = 0;
+      this.pendingUpgrades = [null, null];
+      this.setupTopography(this.round);
+      this.bubbles = [];
+      this.fillBubbles();
+      this.serve(Math.random() < 0.5 ? 0 : 1, CP.CONFIG.serve.first);
     }
 
     miss(ball, paddle) {
@@ -1562,6 +1983,8 @@ CP.CONFIG = {
         }
       } else if (this.state === 'play') {
         this.updatePlay(dt);
+      } else if (this.state === 'upgrade') {
+        for (const o of [...this.bubbles, ...this.obstacles]) o.update(dt);
       } else if (this.state === 'dying') {
         for (const o of [...this.bubbles, ...this.obstacles]) o.update(dt);
         this.timer -= realDt;
@@ -1853,6 +2276,16 @@ CP.CONFIG = {
     launch() { this.tone({ type: 'triangle', from: 440, to: 880, dur: 0.16, gain: 0.25 }); }
     click() { this.tone({ type: 'square', from: 660, to: 990, dur: 0.05, gain: 0.1 }); }
 
+    upgrade() {
+      this.tone({ type: 'triangle', from: 440, to: 880, dur: 0.18, gain: 0.25 });
+      this.tone({ type: 'sine', from: 880, to: 1320, dur: 0.2, delay: 0.08, gain: 0.2 });
+    }
+
+    roundComplete() {
+      [0, 4, 7, 12, 16, 19].forEach((s, i) => this.tone({ type: 'triangle', from: note(s, 523.25), dur: 0.2, delay: i * 0.07, gain: 0.22 }));
+      this.noise({ dur: 0.35, delay: 0.25, freq: 5000, gain: 0.15 });
+    }
+
     shieldSave() {
       this.tone({ type: 'sine', from: 1200, to: 300, dur: 0.35, gain: 0.35 });
       this.noise({ dur: 0.3, freq: 5000, to: 800, gain: 0.25 });
@@ -1996,6 +2429,17 @@ CP.CONFIG = {
         fx.flash('#ffd319', 0.16);
         fx.slowmo(0.4, 0.5);
         audio.milestone();
+      })
+      .on('roundComplete', ({ round }) => {
+        fx.announce(`ROUND ${round} CLEAR!`, '#ffd319', 'Upgrade your team');
+        const palette = [colors.players[0], colors.players[1], '#ffd319', '#1fffb0'];
+        palette.forEach((c, i) => {
+          fx.burst(W * (0.2 + 0.2 * i), game.height * 0.5, c, 32, { speed: 650, life: 1.2, gravity: 260, drag: 2 });
+        });
+        fx.ring(W / 2, game.height / 2, '#ffd319', 460, 0.9, 12);
+        fx.shake(0.45);
+        fx.flash('#ffd319', 0.22);
+        audio.roundComplete();
       })
       .on('gameOver', ({ paddle, x, y, isBest }) => {
         const up = paddle.ny > 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -2381,6 +2825,19 @@ CP.CONFIG = {
       const W = CP.CONFIG.field.width;
       const H = this.height;
       const pop = 1 + clamp(fx.scorePop.x, -0.2, 0.45);
+
+      // Round hit progress ring around the center circle
+      const progress = clamp((game.roundHits || 0) / (game.hitsPerRound || 30), 0, 1);
+      if (progress > 0) {
+        c.save();
+        c.beginPath();
+        c.arc(W / 2, H / 2, 150, -Math.PI / 2, -Math.PI / 2 + progress * TAU);
+        c.strokeStyle = rgba('#ffd319', 0.85);
+        c.lineWidth = 5;
+        c.stroke();
+        c.restore();
+      }
+
       const draw = (color, alpha) => {
         const img = this.scoreImage(game.score, color);
         const w = img.w * pop, h = img.h * pop;
@@ -2391,8 +2848,13 @@ CP.CONFIG = {
       if (fx.scoreFlash < 0.8) draw('#a99cff', 0.4);
       if (fx.scoreFlash > 0.01) draw(fx.scoreColor, clamp(fx.scoreFlash, 0, 1));
       c.globalAlpha = 1;
+
+      // Round title and round hit progress
+      this.label(`ROUND ${game.round || 1}`, W / 2, H / 2 - 110, 26, '#ffd319', 0.9);
+      this.label(`${game.roundHits || 0} / ${game.hitsPerRound || 30} HITS`, W / 2, H / 2 + 104, 20, '#eef2ff', 0.75);
+
       const best = this.settings.getBest(game.startLives);
-      this.label(`BEST ${best}`, W / 2, H / 2 + 118, 22, '#c9c0ff', 0.6);
+      this.label(`BEST ${best}`, W / 2, H / 2 + 128, 17, '#c9c0ff', 0.5);
     }
 
     drawGravity(game, time) {
@@ -2496,7 +2958,8 @@ CP.CONFIG = {
         this.label(text, 0, 0, idle ? 24 : 19, p.color, idle ? 0.95 : 0.7);
         c.restore();
 
-        if (game.startLives > 0) this.drawLives(p, game.startLives);
+        const totalLives = Math.max(game.startLives, p.maxLives || p.lives || 0);
+        if (totalLives > 0) this.drawLives(p, totalLives);
 
         // Touch target marker shows where the paddle is heading.
         if (p.target !== null && Math.abs(p.target - p.x) > 6) {
@@ -2551,7 +3014,17 @@ CP.CONFIG = {
         c.arc(b.x, b.y, (b.r + 8) * pop, time * 2 + b.phase, time * 2 + b.phase + TAU * clamp(left / cfg.lifetime, 0, 1));
         c.stroke();
         c.globalAlpha = 1;
-        this.label(b.def.name.toUpperCase(), b.x, b.y + b.r + 24, 17, '#ffffff', 0.85 * t * blink);
+        const labelText = b.def.name.toUpperCase();
+        const labelY = b.side === 1 ? b.y - b.r - 20 : b.y + b.r + 20;
+        c.font = `700 15px ${FONT}`;
+        const textW = c.measureText(labelText).width + 20;
+        c.fillStyle = 'rgba(7, 4, 22, 0.82)';
+        roundRect(c, b.x - textW / 2, labelY - 11, textW, 22, 6);
+        c.fill();
+        c.strokeStyle = rgba(b.def.color, 0.55 * blink);
+        c.lineWidth = 1;
+        c.stroke();
+        this.label(labelText, b.x, labelY, 15, '#ffffff', 0.95 * t * blink);
       }
     }
 
@@ -2808,6 +3281,23 @@ CP.CONFIG = {
       const onControl = e.target instanceof Element && e.target.closest('button');
 
       if (/^Arrow/.test(code)) e.preventDefault();
+
+      if (this.game.state === 'upgrade' && this.actions.chooseUpgrade) {
+        const p1Wasd = this.settings.get('p1Keys') === 'wasd';
+        const p0Keys = p1Wasd ? { KeyA: 'lives', KeyS: 'wider', KeyD: 'luck' } : { ArrowLeft: 'lives', ArrowDown: 'wider', ArrowRight: 'luck' };
+        const p1Keys = p1Wasd ? { ArrowLeft: 'lives', ArrowDown: 'wider', ArrowRight: 'luck' } : { KeyA: 'lives', KeyS: 'wider', KeyD: 'luck' };
+        if (p0Keys[code]) {
+          e.preventDefault();
+          this.actions.chooseUpgrade(0, p0Keys[code]);
+          return;
+        }
+        if (p1Keys[code]) {
+          e.preventDefault();
+          this.actions.chooseUpgrade(1, p1Keys[code]);
+          return;
+        }
+      }
+
       if (['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight'].includes(code)) {
         if (!this.held.has(code)) this.held.set(code, ++this.order);
         return;
@@ -2930,6 +3420,7 @@ CP.CONFIG = {
       settings.on('change', () => this.render());
       game.events.on('state', ({ state }) => {
         if (state === 'over') this.showGameOver();
+        if (state === 'upgrade') this.showUpgrade();
         if (state === 'serve' || state === 'play' || state === 'dying') this.show(null);
         this.renderButtons();
       });
@@ -2952,6 +3443,11 @@ CP.CONFIG = {
       on('[data-action="quit"]', () => { this.game.toMenu(); this.show('menu'); });
       on('#btn-pause', () => this.togglePause());
       on('#btn-fullscreen', () => this.toggleFullscreen());
+      on('[data-upgrade]', (e, el) => {
+        const player = Number(el.dataset.player);
+        const upgrade = el.dataset.upgrade;
+        this.chooseUpgrade(player, upgrade);
+      });
       on('[data-setting]', (e, el) => {
         const name = el.dataset.setting;
         const raw = el.dataset.value;
@@ -2959,6 +3455,10 @@ CP.CONFIG = {
         if (name === 'sound') this.audio.click();
       });
       on('[data-lives]', (e, el) => this.settings.set('lives', this.settings.get('lives') + Number(el.dataset.lives)));
+      on('[data-round-step]', (e, el) => {
+        const current = this.settings.get('roundLength') || 15;
+        this.settings.set('roundLength', current + Number(el.dataset.roundStep));
+      });
 
       CP.fullscreen.onChange(() => this.renderButtons());
     }
@@ -3008,12 +3508,80 @@ CP.CONFIG = {
       }
     }
 
+    showUpgrade() {
+      const g = this.game;
+      this.show('upgrade');
+      const title = $('#upgrade-title');
+      if (title) title.textContent = `Round ${g.round} Complete!`;
+      $$('.upgrade-card').forEach((card) => {
+        card.classList.remove('is-selected');
+        card.disabled = false;
+      });
+      const p1Status = $('#p1-upgrade-status');
+      if (p1Status) {
+        p1Status.textContent = 'Choose 1';
+        p1Status.classList.remove('is-ready');
+      }
+      const p2Status = $('#p2-upgrade-status');
+      if (p2Status) {
+        p2Status.textContent = 'Choose 1';
+        p2Status.classList.remove('is-ready');
+      }
+      this.renderUpgradeKeyHints();
+    }
+
+    renderUpgradeKeyHints() {
+      const touch = this.settings.get('controls') === 'touch';
+      const p1Wasd = this.settings.get('p1Keys') === 'wasd';
+      $$('.upgrade-key').forEach((el) => {
+        el.hidden = touch;
+      });
+      if (touch) return;
+      const k0l = $('[data-key-for="0-lives"]');
+      const k0w = $('[data-key-for="0-wider"]');
+      const k0u = $('[data-key-for="0-luck"]');
+      if (k0l) k0l.textContent = p1Wasd ? 'A' : '←';
+      if (k0w) k0w.textContent = p1Wasd ? 'S' : '↓';
+      if (k0u) k0u.textContent = p1Wasd ? 'D' : '→';
+
+      const k1l = $('[data-key-for="1-lives"]');
+      const k1w = $('[data-key-for="1-wider"]');
+      const k1u = $('[data-key-for="1-luck"]');
+      if (k1l) k1l.textContent = p1Wasd ? '←' : 'A';
+      if (k1w) k1w.textContent = p1Wasd ? '↓' : 'S';
+      if (k1u) k1u.textContent = p1Wasd ? '→' : 'D';
+    }
+
+    chooseUpgrade(player, upgrade) {
+      if (this.game.state !== 'upgrade') return;
+      const ok = this.game.chooseUpgrade(player, upgrade);
+      if (ok) {
+        this.audio.unlock();
+        this.audio.upgrade();
+        const section = $(`.upgrade-player-section[data-player="${player}"]`);
+        if (section) {
+          section.querySelectorAll('.upgrade-card').forEach((card) => {
+            if (card.dataset.upgrade === upgrade) {
+              card.classList.add('is-selected');
+            } else {
+              card.disabled = true;
+            }
+          });
+          const status = $(`#p${player + 1}-upgrade-status`);
+          if (status) {
+            status.textContent = 'Ready ✓';
+            status.classList.add('is-ready');
+          }
+        }
+      }
+    }
+
     showGameOver() {
       const g = this.game;
       const best = this.settings.getBest(g.startLives);
       const isBest = g.score > g.bestAtStart;
       this.show('over');
-      $('#over-who').textContent = `Player ${g.loser + 1} missed`;
+      $('#over-who').textContent = `Round ${g.round} · Player ${g.loser + 1} missed`;
       $('#over-who').dataset.player = g.loser + 1;
       $('#over-best').textContent = best;
       $('#over-newbest').hidden = !isBest;
@@ -3075,12 +3643,27 @@ CP.CONFIG = {
         ? 'Applies from the next game'
         : lives === 0 ? 'One miss ends the game' : `Each player can miss ${lives} ${lives === 1 ? 'time' : 'times'}`;
 
+      const roundLen = s.get('roundLength') || 15;
+      const roundValEl = $('#round-value');
+      if (roundValEl) roundValEl.textContent = roundLen;
+      const decBtn = $('[data-round-step="-5"]');
+      if (decBtn) decBtn.disabled = roundLen <= (CP.CONFIG.round ? CP.CONFIG.round.minHits : 5);
+      const incBtn = $('[data-round-step="5"]');
+      if (incBtn) incBtn.disabled = roundLen >= (CP.CONFIG.round ? CP.CONFIG.round.maxHits : 50);
+      const roundNoteEl = $('#round-note');
+      if (roundNoteEl) {
+        roundNoteEl.textContent = this.game.state !== 'menu' && this.game.hitsPerRound !== roundLen
+          ? 'Applies from the next game'
+          : `${roundLen} bounces to clear a round`;
+      }
+
       for (const player of [0, 1]) {
         const where = player === 0 ? 'bottom' : 'top';
         const hint = touch ? `Tap the ${where} half` : `${s.scheme(player).label} keys`;
         $$(`[data-hint="${player}"]`).forEach((el) => { el.textContent = hint; });
       }
       $$('.keys-only').forEach((el) => { el.hidden = touch; });
+      this.renderUpgradeKeyHints();
       this.renderButtons();
     }
 
@@ -3130,6 +3713,7 @@ CP.CONFIG = {
         pause: () => ui.togglePause(),
         fullscreen: () => ui.toggleFullscreen(),
         mute: () => ui.toggleSound(),
+        chooseUpgrade: (player, upgrade) => ui.chooseUpgrade(player, upgrade),
         blockedTap: () => {
           if (performance.now() - touchWarned < 5000) return;
           touchWarned = performance.now();
@@ -3218,3 +3802,5 @@ CP.CONFIG = {
   else boot();
 })(window.CP);
 </script>
+</body>
+</html>

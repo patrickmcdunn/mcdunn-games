@@ -18,6 +18,7 @@
         controls: media('(pointer: coarse)') ? 'touch' : 'keys',
         p1Keys: 'wasd',
         lives: 0,
+        roundLength: 15,
         sound: true,
         effects: media('(prefers-reduced-motion: reduce)') ? 'reduced' : 'full'
       };
@@ -28,6 +29,7 @@
       if (!KEY_SCHEMES[v.p1Keys]) v.p1Keys = defaults.p1Keys;
       if (v.effects !== 'full' && v.effects !== 'reduced') v.effects = defaults.effects;
       v.lives = clamp(Math.round(Number(v.lives) || 0), CP.CONFIG.lives.min, CP.CONFIG.lives.max);
+      v.roundLength = clamp(Math.round(Number(v.roundLength) || 15), 5, 50);
       v.sound = v.sound !== false;
       this.best = storage.get(BEST_KEY, {}) || {};
     }
@@ -36,6 +38,7 @@
 
     set(name, value) {
       if (name === 'lives') value = clamp(value, CP.CONFIG.lives.min, CP.CONFIG.lives.max);
+      if (name === 'roundLength') value = clamp(value, 5, 50);
       if (this.values[name] === value) return;
       this.values[name] = value;
       storage.set(KEY, this.values);

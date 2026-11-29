@@ -24,19 +24,26 @@ For development, edit the files in `src/` and open `src/index.html`. After editi
 | Fullscreen | F | Fullscreen button |
 | Mute | M | Settings |
 
-Settings can swap which player gets which keys, set 0 to 9 starting lives, turn sound off
-and reduce shake and flashes.
+Settings can swap which player gets which keys, set 0 to 9 starting lives, adjust round length
+(5 to 50 bounces, default 15), turn sound off and reduce shake and flashes.
 
 ## Rules as implemented
 
-- Score counts paddle bounces. Shield saves do not count.
+- Game operates in rounds (default 15 bounces, configurable in Settings). Difficulty (ball speed)
+  ramps up through each round, resets when the round is completed, and ticks up slightly with each new round.
+- Score counts total paddle bounces across all rounds. Shield saves do not count.
+- After each round, both players choose one upgrade:
+  - Extra Life (+1 life to survive a missed ball)
+  - Wider Paddle (+20% base paddle width)
+  - Better Luck (substantially increases positive modifier bubbles and reduces hazards)
+- Exactly one modifier bubble appears on each player's side of the court, gently drifting from
+  side to side. When a bubble is popped, a 5-second pause elapses before another bubble appears
+  on that side, giving players time to read and play around effects rather than rapid-fire clutter.
+- Each round has its own fixed obstacle topography. Round 1 is always clean and empty of
+  shapes, scaling up in shape count and layout complexity in subsequent rounds.
 - Every missed ball costs that player a life, including a ball created by Split. A miss with
   no lives left ends the game.
 - Shield gives each player one save and is used before a life. It does not stack.
-- There is always at least one bubble. Up to three at first, four from 15 bounces and five
-  from 35. They appear in the middle 60% of the field's height.
-- Rounded shapes drift across the middle in two lanes (one at first, two from 8 bounces).
-  Balls and ghost balls bounce off them. Shape bounces do not score.
 - Split sends one ball toward each player, to a maximum of three balls. When a ball bounces,
   its pace is trimmed if needed so two balls are less likely to reach one paddle together.
 - Best score is stored in the browser, separately for each starting-lives value.

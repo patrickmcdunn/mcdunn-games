@@ -38,7 +38,7 @@
   const ring = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); };
 
   Modifiers.register({
-    id: 'reverse', name: 'Reverse', color: '#b967ff',
+    id: 'reverse', name: 'Reverse', color: '#b967ff', type: 'negative',
     icon(c) {
       line(c, [-0.35, 0.65, -0.35, -0.6]); line(c, [-0.65, -0.28, -0.35, -0.65, -0.05, -0.28]);
       line(c, [0.35, -0.65, 0.35, 0.6]); line(c, [0.05, 0.28, 0.35, 0.65, 0.65, 0.28]);
@@ -50,7 +50,7 @@
   });
 
   Modifiers.register({
-    id: 'speed', name: 'Speed Up', color: '#ff5b2e', weight: 1,
+    id: 'speed', name: 'Speed Up', color: '#ff5b2e', weight: 1, type: 'negative',
     duration: 6, speedScale: 1.35, cancels: ['slow'],
     icon(c) {
       line(c, [-0.65, -0.5, -0.12, 0, -0.65, 0.5]);
@@ -60,7 +60,7 @@
   });
 
   Modifiers.register({
-    id: 'zigzag', name: 'Zigzag', color: '#7dff3c',
+    id: 'zigzag', name: 'Zigzag', color: '#7dff3c', type: 'negative',
     icon(c) { line(c, [-0.72, 0.28, -0.36, -0.36, 0, 0.36, 0.36, -0.36, 0.72, 0.28]); },
     sound(a) { [520, 780, 520, 780, 520].forEach((f, i) => a.tone({ type: 'triangle', from: f, dur: 0.07, delay: i * 0.055, gain: 0.3 })); },
     apply(game, ball) {
@@ -69,7 +69,7 @@
   });
 
   Modifiers.register({
-    id: 'random', name: 'Random Direction', color: '#ffd319',
+    id: 'random', name: 'Random Direction', color: '#ffd319', type: 'negative',
     icon(c) {
       c.font = "700 1.5px 'Chakra Petch', sans-serif";
       c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -87,14 +87,14 @@
   });
 
   Modifiers.register({
-    id: 'slow', name: 'Slow Motion', color: '#3d8bff',
+    id: 'slow', name: 'Slow Motion', color: '#3d8bff', type: 'positive',
     duration: 5.5, speedScale: 0.55, cancels: ['speed'],
     icon(c) { ring(c, 0, 0, 0.66); line(c, [0, -0.42, 0, 0, 0.32, 0.2]); },
     sound(a) { a.tone({ type: 'sine', from: 700, to: 120, dur: 0.7, gain: 0.35 }); a.tone({ type: 'triangle', from: 350, to: 60, dur: 0.7, gain: 0.2 }); }
   });
 
   Modifiers.register({
-    id: 'split', name: 'Split', color: '#ff4df0', weight: 0.65,
+    id: 'split', name: 'Split', color: '#ff4df0', weight: 0.65, type: 'negative',
     icon(c) {
       line(c, [0, 0.7, 0, 0.1]); line(c, [0, 0.1, -0.42, -0.34]); line(c, [0, 0.1, 0.42, -0.34]);
       dot(c, -0.45, -0.42, 0.23); dot(c, 0.45, -0.42, 0.23);
@@ -105,7 +105,7 @@
   });
 
   Modifiers.register({
-    id: 'gravity', name: 'Gravity', color: '#8f7bff',
+    id: 'gravity', name: 'Gravity', color: '#8f7bff', type: 'negative',
     duration: 6,
     icon(c) {
       c.beginPath(); c.arc(0, -0.05, 0.52, Math.PI, 0, true); c.stroke();
@@ -126,7 +126,7 @@
   });
 
   Modifiers.register({
-    id: 'mini', name: 'Mini Paddles', color: '#ff9a1f',
+    id: 'mini', name: 'Mini Paddles', color: '#ff9a1f', type: 'negative',
     duration: 7, paddleScale: 0.62, cancels: ['mega'],
     icon(c) {
       line(c, [-0.78, 0, -0.34, 0]); line(c, [-0.54, -0.25, -0.28, 0, -0.54, 0.25]);
@@ -136,7 +136,7 @@
   });
 
   Modifiers.register({
-    id: 'mega', name: 'Mega Paddles', color: '#1fffb0',
+    id: 'mega', name: 'Mega Paddles', color: '#1fffb0', type: 'positive',
     duration: 8, paddleScale: 1.55, cancels: ['mini'],
     icon(c) {
       line(c, [-0.2, 0, -0.72, 0]); line(c, [-0.48, -0.26, -0.76, 0, -0.48, 0.26]);
@@ -146,7 +146,7 @@
   });
 
   Modifiers.register({
-    id: 'shield', name: 'Shield', color: '#6fe9ff', weight: 0.8,
+    id: 'shield', name: 'Shield', color: '#6fe9ff', weight: 0.8, type: 'positive',
     icon(c) {
       c.beginPath();
       c.moveTo(0, -0.72); c.lineTo(0.6, -0.45); c.quadraticCurveTo(0.56, 0.36, 0, 0.74);
@@ -161,7 +161,7 @@
   });
 
   Modifiers.register({
-    id: 'ghost', name: 'Ghost Ball', color: '#d5ddff',
+    id: 'ghost', name: 'Ghost Ball', color: '#d5ddff', type: 'negative',
     icon(c) {
       c.beginPath();
       c.moveTo(-0.52, 0.62); c.lineTo(-0.52, -0.1);
@@ -175,7 +175,7 @@
   });
 
   Modifiers.register({
-    id: 'wild', name: 'Wild Bounce', color: '#ff2f56',
+    id: 'wild', name: 'Wild Bounce', color: '#ff2f56', type: 'negative',
     icon(c) {
       c.beginPath();
       for (let i = 0; i < 16; i++) {

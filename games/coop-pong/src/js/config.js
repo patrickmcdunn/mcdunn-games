@@ -4,6 +4,18 @@ window.CP = window.CP || {};
 CP.CONFIG = {
   field: { width: 600, minHeight: 1000, maxHeight: 1300 },
 
+  round: {
+    defaultHits: 15,
+    minHits: 5,
+    maxHits: 50,
+    step: 5,
+    hitsPerRound: 15,
+    baseStartSpeed: 500,
+    speedPerRound: 35,       // base speed ticks up 35 units per round
+    intraRoundRamp: 240,     // speed builds over the bounces in each round
+    maxSpeed: 1200
+  },
+
   paddle: {
     width: 134,
     height: 18,
@@ -17,8 +29,8 @@ CP.CONFIG = {
   ball: {
     radius: 13,
     startSpeed: 500,
-    maxSpeed: 1150,
-    speedCurve: 42,     // bounces needed to cover ~63% of the speed range
+    maxSpeed: 1200,
+    speedCurve: 42,
     maxBounceAngle: Math.PI / 3,
     minVertical: 0.45,  // smallest vertical share of the direction vector
     maxBalls: 3,
@@ -29,14 +41,11 @@ CP.CONFIG = {
 
   bubble: {
     radius: 34,
-    band: [0.2, 0.8],   // central 60% of the field height
-    min: 1,             // never fewer than this on the field
-    firstDelay: 0.6,
-    delay: [0.7, 1.8],  // pause before each extra bubble
-    lifetime: 13,
-    armTime: 0.3,
-    // [score reached, bubbles allowed at once]
-    caps: [[0, 3], [15, 4], [35, 5]]
+    driftSpeed: [45, 65], // units per second (slow side-to-side drift)
+    armTime: 0.4,
+    lifetime: 28,         // ample lifetime for calm side-to-side drift
+    firstDelay: 1.2,      // initial pause before bubble spawns on a side
+    hitPause: 5.0         // pause after 1 bubble gets hit before next one appears on that side
   },
 
   obstacle: {
@@ -45,7 +54,6 @@ CP.CONFIG = {
     bob: 14,
     firstDelay: 1.5,
     delay: [1.5, 4],
-    // [score reached, shapes allowed at once]; at most one per lane
     caps: [[0, 1], [8, 2]]
   },
 

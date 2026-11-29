@@ -27,6 +27,7 @@
         pause: () => ui.togglePause(),
         fullscreen: () => ui.toggleFullscreen(),
         mute: () => ui.toggleSound(),
+        chooseUpgrade: (player, upgrade) => ui.chooseUpgrade(player, upgrade),
         blockedTap: () => {
           if (performance.now() - touchWarned < 5000) return;
           touchWarned = performance.now();

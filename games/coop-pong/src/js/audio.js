@@ -111,6 +111,16 @@
     launch() { this.tone({ type: 'triangle', from: 440, to: 880, dur: 0.16, gain: 0.25 }); }
     click() { this.tone({ type: 'square', from: 660, to: 990, dur: 0.05, gain: 0.1 }); }
 
+    upgrade() {
+      this.tone({ type: 'triangle', from: 440, to: 880, dur: 0.18, gain: 0.25 });
+      this.tone({ type: 'sine', from: 880, to: 1320, dur: 0.2, delay: 0.08, gain: 0.2 });
+    }
+
+    roundComplete() {
+      [0, 4, 7, 12, 16, 19].forEach((s, i) => this.tone({ type: 'triangle', from: note(s, 523.25), dur: 0.2, delay: i * 0.07, gain: 0.22 }));
+      this.noise({ dur: 0.35, delay: 0.25, freq: 5000, gain: 0.15 });
+    }
+
     shieldSave() {
       this.tone({ type: 'sine', from: 1200, to: 300, dur: 0.35, gain: 0.35 });
       this.noise({ dur: 0.3, freq: 5000, to: 800, gain: 0.25 });

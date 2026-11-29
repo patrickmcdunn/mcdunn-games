@@ -18,6 +18,7 @@
       settings.on('change', () => this.render());
       game.events.on('state', ({ state }) => {
         if (state === 'over') this.showGameOver();
+        if (state === 'upgrade') this.showUpgrade();
         if (state === 'serve' || state === 'play' || state === 'dying') this.show(null);
         this.renderButtons();
       });
@@ -40,6 +41,11 @@
       on('[data-action="quit"]', () => { this.game.toMenu(); this.show('menu'); });
       on('#btn-pause', () => this.togglePause());
       on('#btn-fullscreen', () => this.toggleFullscreen());
+      on('[data-upgrade]', (e, el) => {
+        const player = Number(el.dataset.player);
+        const upgrade = el.dataset.upgrade;
+        this.chooseUpgrade(player, upgrade);
+      });
       on('[data-setting]', (e, el) => {
         const name = el.dataset.setting;
         const raw = el.dataset.value;
@@ -47,6 +53,10 @@
         if (name === 'sound') this.audio.click();
       });
       on('[data-lives]', (e, el) => this.settings.set('lives', this.settings.get('lives') + Number(el.dataset.lives)));
+      on('[data-round-step]', (e, el) => {
+        const current = this.settings.get('roundLength') || 15;
+        this.settings.set('roundLength', current + Number(el.dataset.roundStep));
+      });
 
       CP.fullscreen.onChange(() => this.renderButtons());
     }
@@ -96,12 +106,80 @@
       }
     }
 
+    showUpgrade() {
+      const g = this.game;
+      this.show('upgrade');
+      const title = $('#upgrade-title');
+      if (title) title.textContent = `Round ${g.round} Complete!`;
+      $$('.upgrade-card').forEach((card) => {
+        card.classList.remove('is-selected');
+        card.disabled = false;
+      });
+      const p1Status = $('#p1-upgrade-status');
+      if (p1Status) {
+        p1Status.textContent = 'Choose 1';
+        p1Status.classList.remove('is-ready');
+      }
+      const p2Status = $('#p2-upgrade-status');
+      if (p2Status) {
+        p2Status.textContent = 'Choose 1';
+        p2Status.classList.remove('is-ready');
+      }
+      this.renderUpgradeKeyHints();
+    }
+
+    renderUpgradeKeyHints() {
+      const touch = this.settings.get('controls') === 'touch';
+      const p1Wasd = this.settings.get('p1Keys') === 'wasd';
+      $$('.upgrade-key').forEach((el) => {
+        el.hidden = touch;
+      });
+      if (touch) return;
+      const k0l = $('[data-key-for="0-lives"]');
+      const k0w = $('[data-key-for="0-wider"]');
+      const k0u = $('[data-key-for="0-luck"]');
+      if (k0l) k0l.textContent = p1Wasd ? 'A' : '←';
+      if (k0w) k0w.textContent = p1Wasd ? 'S' : '↓';
+      if (k0u) k0u.textContent = p1Wasd ? 'D' : '→';
+
+      const k1l = $('[data-key-for="1-lives"]');
+      const k1w = $('[data-key-for="1-wider"]');
+      const k1u = $('[data-key-for="1-luck"]');
+      if (k1l) k1l.textContent = p1Wasd ? '←' : 'A';
+      if (k1w) k1w.textContent = p1Wasd ? '↓' : 'S';
+      if (k1u) k1u.textContent = p1Wasd ? '→' : 'D';
+    }
+
+    chooseUpgrade(player, upgrade) {
+      if (this.game.state !== 'upgrade') return;
+      const ok = this.game.chooseUpgrade(player, upgrade);
+      if (ok) {
+        this.audio.unlock();
+        this.audio.upgrade();
+        const section = $(`.upgrade-player-section[data-player="${player}"]`);
+        if (section) {
+          section.querySelectorAll('.upgrade-card').forEach((card) => {
+            if (card.dataset.upgrade === upgrade) {
+              card.classList.add('is-selected');
+            } else {
+              card.disabled = true;
+            }
+          });
+          const status = $(`#p${player + 1}-upgrade-status`);
+          if (status) {
+            status.textContent = 'Ready ✓';
+            status.classList.add('is-ready');
+          }
+        }
+      }
+    }
+
     showGameOver() {
       const g = this.game;
       const best = this.settings.getBest(g.startLives);
       const isBest = g.score > g.bestAtStart;
       this.show('over');
-      $('#over-who').textContent = `Player ${g.loser + 1} missed`;
+      $('#over-who').textContent = `Round ${g.round} · Player ${g.loser + 1} missed`;
       $('#over-who').dataset.player = g.loser + 1;
       $('#over-best').textContent = best;
       $('#over-newbest').hidden = !isBest;
@@ -163,12 +241,27 @@
         ? 'Applies from the next game'
         : lives === 0 ? 'One miss ends the game' : `Each player can miss ${lives} ${lives === 1 ? 'time' : 'times'}`;
 
+      const roundLen = s.get('roundLength') || 15;
+      const roundValEl = $('#round-value');
+      if (roundValEl) roundValEl.textContent = roundLen;
+      const decBtn = $('[data-round-step="-5"]');
+      if (decBtn) decBtn.disabled = roundLen <= (CP.CONFIG.round ? CP.CONFIG.round.minHits : 5);
+      const incBtn = $('[data-round-step="5"]');
+      if (incBtn) incBtn.disabled = roundLen >= (CP.CONFIG.round ? CP.CONFIG.round.maxHits : 50);
+      const roundNoteEl = $('#round-note');
+      if (roundNoteEl) {
+        roundNoteEl.textContent = this.game.state !== 'menu' && this.game.hitsPerRound !== roundLen
+          ? 'Applies from the next game'
+          : `${roundLen} bounces to clear a round`;
+      }
+
       for (const player of [0, 1]) {
         const where = player === 0 ? 'bottom' : 'top';
         const hint = touch ? `Tap the ${where} half` : `${s.scheme(player).label} keys`;
         $$(`[data-hint="${player}"]`).forEach((el) => { el.textContent = hint; });
       }
       $$('.keys-only').forEach((el) => { el.hidden = touch; });
+      this.renderUpgradeKeyHints();
       this.renderButtons();
     }
 

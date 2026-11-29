@@ -33,11 +33,14 @@
       this.vx = 0;
       this.target = null;
       this.height = CP.CONFIG.paddle.height;
-      this.sizeSpring = new Spring(260, 15, CP.CONFIG.paddle.width);
+      this.baseWidth = CP.CONFIG.paddle.width;
+      this.upgrades = { lives: 0, wider: 0, luck: 0 };
+      this.sizeSpring = new Spring(260, 15, this.baseWidth);
       this.recoil = new Spring(420, 17, 0);
       this.flash = 0;
       this.shield = false;
       this.lives = 0;
+      this.maxLives = 0;
     }
 
     get width() { return Math.max(30, this.sizeSpring.x); }
@@ -51,8 +54,26 @@
       this.x = CP.CONFIG.field.width / 2;
       this.vx = 0; this.target = null; this.flash = 0;
       this.shield = false; this.lives = lives;
-      this.sizeSpring.rest = CP.CONFIG.paddle.width;
+      this.maxLives = lives;
+      this.upgrades = { lives: 0, wider: 0, luck: 0 };
+      this.baseWidth = CP.CONFIG.paddle.width;
+      this.sizeSpring.rest = this.baseWidth;
       this.sizeSpring.reset(); this.recoil.reset();
+    }
+
+    applyUpgrade(type) {
+      if (type === 'lives') {
+        this.upgrades.lives++;
+        this.lives++;
+        this.maxLives = Math.max(this.maxLives || 0, this.lives);
+      } else if (type === 'wider') {
+        this.upgrades.wider++;
+        this.baseWidth = CP.CONFIG.paddle.width * (1 + this.upgrades.wider * 0.2);
+        this.sizeSpring.rest = this.baseWidth;
+        this.sizeSpring.kick(120);
+      } else if (type === 'luck') {
+        this.upgrades.luck++;
+      }
     }
 
     hit() {
@@ -65,7 +86,7 @@
     update(dt, axis, scale) {
       const cfg = CP.CONFIG.paddle;
       const prev = this.x;
-      this.sizeSpring.rest = cfg.width * scale;
+      this.sizeSpring.rest = this.baseWidth * scale;
       this.sizeSpring.update(dt);
       this.recoil.update(dt);
       this.flash = Math.max(0, this.flash - dt * 4);
@@ -172,10 +193,13 @@
   }
 
   class Bubble {
-    constructor(def, x, y) {
+    constructor(def, side = 0, x = 300, y = 500, vx = 55) {
       this.def = def;
-      this.baseX = x; this.baseY = y;
-      this.x = x; this.y = y;
+      this.side = side; // 0 = Player 1 half (bottom), 1 = Player 2 half (top)
+      this.baseY = y;
+      this.x = x;
+      this.y = y;
+      this.vx = vx;
       this.r = CP.CONFIG.bubble.radius;
       this.age = 0;
       this.phase = rand(TAU);
@@ -184,8 +208,14 @@
     get expired() { return this.age >= CP.CONFIG.bubble.lifetime; }
     update(dt) {
       this.age += dt;
-      this.x = this.baseX + Math.sin(this.age * 1.4 + this.phase) * 9;
-      this.y = this.baseY + Math.cos(this.age * 1.9 + this.phase) * 6;
+      this.x += this.vx * dt;
+      const margin = this.r + 26;
+      if (this.x <= margin && this.vx < 0) {
+        this.vx = Math.abs(this.vx);
+      } else if (this.x >= CP.CONFIG.field.width - margin && this.vx > 0) {
+        this.vx = -Math.abs(this.vx);
+      }
+      this.y = this.baseY + Math.sin(this.age * 1.2 + this.phase) * 6;
     }
   }
 

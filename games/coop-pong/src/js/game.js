@@ -21,15 +21,17 @@
     reset() {
       const lives = this.settings.get('lives');
       this.startLives = lives;
+      this.round = 1;
+      this.roundHits = 0;
+      this.hitsPerRound = this.settings.get('roundLength') || (CP.CONFIG.round && CP.CONFIG.round.defaultHits) || 15;
+      this.pendingUpgrades = [null, null];
       this.paddles.forEach((p) => { p.reset(lives); p.place(this.height); });
       this.score = 0;
       this.bestAtStart = this.settings.getBest(lives);
       this.balls = [];
       this.bubbles = [];
-      this.obstacles = [];
-      this.obstacleTimer = CP.CONFIG.obstacle.firstDelay;
-      // The two lanes drift in opposite directions; which way varies per game.
-      this.laneDirection = sign();
+      this.sideCooldown = [CP.CONFIG.bubble.firstDelay, CP.CONFIG.bubble.firstDelay + 1.4];
+      this.setupTopography(1);
       this.ghosts = [];
       this.effects = [];
       this.wild = false;
@@ -39,6 +41,14 @@
       this.timer = 0;
       this.serveDuration = CP.CONFIG.serve.first;
       this.loser = null;
+    }
+
+    setupTopography(round) {
+      if (CP.getRoundTopography) {
+        this.obstacles = CP.getRoundTopography(round, CP.CONFIG.field.width, this.height);
+      } else {
+        this.obstacles = [];
+      }
     }
 
     start() {
@@ -72,8 +82,12 @@
 
     /** Ball speed in units per second, including field size and active effects. */
     ballSpeed() {
-      const c = CP.CONFIG.ball;
-      const base = c.startSpeed + (c.maxSpeed - c.startSpeed) * (1 - Math.exp(-this.score / c.speedCurve));
+      const cfg = CP.CONFIG.round || { hitsPerRound: 30, baseStartSpeed: 500, speedPerRound: 35, intraRoundRamp: 260, maxSpeed: 1200 };
+      const progress = clamp(this.roundHits / this.hitsPerRound, 0, 1);
+      // Base difficulty ticks up a bit each round, then ramps up throughout the round of 30 hits
+      const roundStart = Math.min(cfg.maxSpeed - 220, cfg.baseStartSpeed + (this.round - 1) * cfg.speedPerRound);
+      const roundPeak = Math.min(cfg.maxSpeed, roundStart + cfg.intraRoundRamp + (this.round - 1) * 10);
+      const base = roundStart + (roundPeak - roundStart) * Math.pow(progress, 0.85);
       // Taller fields get proportionally faster balls so rally timing matches on every screen.
       const sizeFactor = (this.height - 128) / (CP.CONFIG.field.minHeight - 128);
       return base * sizeFactor * this.speedMul;
@@ -98,6 +112,9 @@
 
     activate(def, ball, bubble) {
       this.lastModifier = def.id;
+      if (bubble && bubble.side !== undefined && this.sideCooldown) {
+        this.sideCooldown[bubble.side] = CP.CONFIG.bubble.hitPause;
+      }
       // Announce first, so listeners see the bubble's position before it changes the ball.
       this.events.emit('modifier', { def, ball, x: bubble ? bubble.x : ball.x, y: bubble ? bubble.y : ball.y });
       if (def.duration) this.addEffect(def);
@@ -160,15 +177,15 @@
       if (this.ghosts.length > 3) this.ghosts.shift();
     }
 
-    /* ---------- bubbles ---------- */
+    /* ---------- bubbles (1 per side, slow drifting, paced) ---------- */
 
     bubbleCap() {
-      let cap = 1;
-      for (const [score, n] of CP.CONFIG.bubble.caps) if (this.score >= score) cap = n;
-      return cap;
+      return 2;
     }
 
-    spawnBubble(forcedId) {
+    spawnBubbleForSide(side, forcedId) {
+      if (this.bubbles.some((b) => b.side === side)) return null;
+
       const cfg = CP.CONFIG.bubble;
       const W = CP.CONFIG.field.width;
       const active = this.bubbles.map((b) => b.def.id);
@@ -176,86 +193,90 @@
         !active.includes(d.id) && d.id !== this.lastModifier && (!d.canSpawn || d.canSpawn(this)));
       if (forcedId) pool = [CP.Modifiers.byId[forcedId]];
       if (!pool.length) return null;
-      const def = weightedPick(pool);
 
-      const margin = cfg.radius + 16;
-      const top = this.height * cfg.band[0] + cfg.radius;
-      const bottom = this.height * cfg.band[1] - cfg.radius;
-      for (let attempt = 0; attempt < 30; attempt++) {
-        const x = rand(margin, W - margin);
-        const y = rand(top, bottom);
-        // Never appear on top of a ball, another bubble or a shape.
-        const clear = this.balls.every((b) => Math.hypot(b.x - x, b.y - y) > 150) &&
-          this.bubbles.every((b) => Math.hypot(b.x - x, b.y - y) > 120) &&
-          this.obstacles.every((o) => Math.hypot(o.x - x, o.y - y) > o.shape.reach + cfg.radius);
-        if (clear) {
-          const bubble = new CP.Bubble(def, x, y);
-          this.bubbles.push(bubble);
-          this.events.emit('bubbleSpawn', { bubble });
-          return bubble;
+      // Better luck scaling: increases positive modifiers and decreases negative ones
+      const teamLuck = (this.paddles[0].upgrades ? this.paddles[0].upgrades.luck : 0) +
+                       (this.paddles[1].upgrades ? this.paddles[1].upgrades.luck : 0);
+      let candidatePool = pool;
+      if (teamLuck > 0 && !forcedId) {
+        candidatePool = pool.map((def) => {
+          let w = def.weight || 1;
+          if (def.type === 'positive') {
+            w *= (1 + teamLuck * 0.75);
+          } else if (def.type === 'negative') {
+            w /= (1 + teamLuck * 0.4);
+          }
+          return Object.assign({}, def, { weight: w });
+        });
+      }
+      const def = weightedPick(candidatePool);
+
+      // Side 0 = Player 1 half (bottom, ~0.65 of field height)
+      // Side 1 = Player 2 half (top, ~0.35 of field height)
+      const targetY = side === 1 ? this.height * 0.35 : this.height * 0.65;
+      const startLeft = Math.random() < 0.5;
+      const margin = cfg.radius + 32;
+      const x = startLeft ? margin : W - margin;
+      const speed = rand(...cfg.driftSpeed);
+      const vx = (startLeft ? 1 : -1) * speed;
+
+      const bubble = new CP.Bubble(def, side, x, targetY, vx);
+      this.bubbles.push(bubble);
+      this.events.emit('bubbleSpawn', { bubble });
+      return bubble;
+    }
+
+    spawnBubble(forcedId) {
+      for (const side of [0, 1]) {
+        if (!this.bubbles.some((b) => b.side === side)) {
+          return this.spawnBubbleForSide(side, forcedId);
         }
       }
       return null;
     }
 
-    /** Tops the field back up to the minimum straight away. */
     fillBubbles() {
-      while (this.bubbles.length < CP.CONFIG.bubble.min) {
-        if (!this.spawnBubble()) break;
+      if (!this.sideCooldown) this.sideCooldown = [0, 0];
+      for (const side of [0, 1]) {
+        if (!this.bubbles.some((b) => b.side === side) && this.sideCooldown[side] <= 0) {
+          this.spawnBubbleForSide(side);
+        }
       }
     }
 
     updateBubbles(dt) {
+      if (!this.sideCooldown) this.sideCooldown = [0, 0];
       for (const b of this.bubbles) b.update(dt);
       const gone = this.bubbles.filter((b) => b.expired);
       if (gone.length) {
         this.bubbles = this.bubbles.filter((b) => !b.expired);
-        gone.forEach((bubble) => this.events.emit('bubbleExpire', { bubble }));
+        gone.forEach((bubble) => {
+          this.events.emit('bubbleExpire', { bubble });
+          if (bubble.side !== undefined) {
+            this.sideCooldown[bubble.side] = rand(3.5, 5.0);
+          }
+        });
       }
-      this.fillBubbles();
-      if (this.bubbles.length < this.bubbleCap()) {
-        this.bubbleTimer -= dt;
-        if (this.bubbleTimer <= 0) {
-          const spawned = this.spawnBubble();
-          const [a, b] = CP.CONFIG.bubble.delay;
-          this.bubbleTimer = spawned ? rand(a, b) : 0.3;
+
+      // Check each player's side: at most 1 bubble per side, respecting the pause after a hit
+      for (const side of [0, 1]) {
+        const hasBubble = this.bubbles.some((b) => b.side === side);
+        if (!hasBubble) {
+          this.sideCooldown[side] -= dt;
+          if (this.sideCooldown[side] <= 0) {
+            const spawned = this.spawnBubbleForSide(side);
+            if (!spawned) {
+              this.sideCooldown[side] = 1.0;
+            }
+          }
         }
       }
     }
 
-    /* ---------- drifting shapes ---------- */
-
-    obstacleCap() {
-      let cap = 0;
-      for (const [score, n] of CP.CONFIG.obstacle.caps) if (this.score >= score) cap = n;
-      return Math.min(cap, CP.CONFIG.obstacle.lanes.length);
-    }
-
-    spawnObstacle() {
-      const cfg = CP.CONFIG.obstacle;
-      const free = cfg.lanes.map((_, i) => i).filter((i) => !this.obstacles.some((o) => o.lane === i));
-      if (!free.length) return null;
-      const lane = free[Math.floor(rand(free.length))];
-      const inUse = this.obstacles.map((o) => o.shape);
-      const pool = CP.SHAPES.filter((s) => !inUse.includes(s));
-      const shape = pool[Math.floor(rand(pool.length))];
-      const direction = lane % 2 ? -this.laneDirection : this.laneDirection;
-      const x = direction > 0 ? -shape.reach : CP.CONFIG.field.width + shape.reach;
-      const obstacle = new CP.Obstacle(shape, lane, x, this.height * cfg.lanes[lane], direction * rand(...cfg.speed));
-      this.obstacles.push(obstacle);
-      return obstacle;
-    }
+    /* ---------- topography shapes ---------- */
 
     updateObstacles(dt) {
       for (const o of this.obstacles) o.update(dt);
-      this.obstacles = this.obstacles.filter((o) => !o.gone);
-      if (this.obstacles.length < this.obstacleCap()) {
-        this.obstacleTimer -= dt;
-        if (this.obstacleTimer <= 0) {
-          this.spawnObstacle();
-          this.obstacleTimer = rand(...CP.CONFIG.obstacle.delay);
-        }
-      }
     }
 
     /* ---------- rally ---------- */
@@ -278,10 +299,56 @@
       ball.rattle = 0;
       this.stagger(ball, this.paddles[1 - paddle.player]);
       this.score++;
+      this.roundHits++;
       this.settings.setBest(this.startLives, this.score);
-      const data = { paddle, ball, score: this.score, x: ball.x, y: paddle.y + paddle.ny * paddle.height / 2, wild: wasWild };
+      const data = { paddle, ball, score: this.score, roundHits: this.roundHits, round: this.round, x: ball.x, y: paddle.y + paddle.ny * paddle.height / 2, wild: wasWild };
       this.events.emit('bounce', data);
       if (this.score % CP.CONFIG.milestoneEvery === 0) this.events.emit('milestone', { score: this.score });
+
+      if (this.roundHits >= this.hitsPerRound) {
+        this.completeRound();
+      }
+    }
+
+    completeRound() {
+      this.pendingUpgrades = [null, null];
+      this.balls = [];
+      this.ghosts = [];
+      this.effects = [];
+      this.wild = false;
+      this.speedMul = 1;
+      this.setState('upgrade');
+      this.events.emit('roundComplete', { round: this.round, score: this.score });
+    }
+
+    chooseUpgrade(player, upgradeType) {
+      if (this.state !== 'upgrade') return false;
+      if (this.pendingUpgrades[player]) return false;
+      this.pendingUpgrades[player] = upgradeType;
+      this.paddles[player].applyUpgrade(upgradeType);
+      this.events.emit('upgradeChosen', { player, upgrade: upgradeType });
+
+      if (this.pendingUpgrades[0] && this.pendingUpgrades[1]) {
+        this.events.emit('allUpgradesChosen', {
+          upgrades: this.pendingUpgrades.slice(),
+          nextRound: this.round + 1
+        });
+        setTimeout(() => {
+          if (this.state !== 'upgrade') return;
+          this.nextRound();
+        }, 900);
+      }
+      return true;
+    }
+
+    nextRound() {
+      this.round++;
+      this.roundHits = 0;
+      this.pendingUpgrades = [null, null];
+      this.setupTopography(this.round);
+      this.bubbles = [];
+      this.fillBubbles();
+      this.serve(Math.random() < 0.5 ? 0 : 1, CP.CONFIG.serve.first);
     }
 
     miss(ball, paddle) {
@@ -335,6 +402,8 @@
         }
       } else if (this.state === 'play') {
         this.updatePlay(dt);
+      } else if (this.state === 'upgrade') {
+        for (const o of [...this.bubbles, ...this.obstacles]) o.update(dt);
       } else if (this.state === 'dying') {
         for (const o of [...this.bubbles, ...this.obstacles]) o.update(dt);
         this.timer -= realDt;

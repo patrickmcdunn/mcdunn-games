@@ -46,8 +46,9 @@ def main():
     inline = f"<style>\n{css}</style>\n"
     script = f"<script>\n{js}</script>\n"
 
-    (DIST / "coop-pong.html").write_text(
-        head(f"<style>{SAFE_AREA}</style>\n{inline}") + body + script + "</body>\n</html>\n")
+    dist_html = head(f"<style>{SAFE_AREA}</style>\n{inline}") + body + script + "</body>\n</html>\n"
+    (DIST / "coop-pong.html").write_text(dist_html)
+    (ROOT / "coop-pong.html").write_text(dist_html)
     (DIST / "artifact.html").write_text(f"<title>{TITLE}</title>\n{inline}{body}{script}")
 
     links = "".join(f"<link rel=\"stylesheet\" href=\"{name}\">\n" for name in STYLES)
