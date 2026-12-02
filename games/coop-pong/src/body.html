@@ -1,0 +1,185 @@
+<main id="app">
+  <canvas id="field" aria-label="Cooperative Pong playfield"></canvas>
+
+  <button id="btn-pause" class="hud-btn" type="button" aria-label="Pause" title="Pause (P)" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="base" d="M8 5v14M16 5v14"/><path class="alt" d="M7 4.5 19 12 7 19.5z"/></svg>
+  </button>
+  <button id="btn-fullscreen" class="hud-btn" type="button" aria-label="Enter fullscreen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="base" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="alt" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+  </button>
+
+  <section class="screen" data-screen="menu">
+    <div class="panel">
+      <h1 class="title"><span class="a">CO-OP</span><span class="b">PONG</span></h1>
+      <p class="lede">Two paddles, one team. Keep the ball alive, hit the bubbles and ride the bounces.</p>
+      <div class="players">
+        <div class="player" data-player="2"><b>Player 2</b><span data-hint="1"></span></div>
+        <div class="player" data-player="1"><b>Player 1</b><span data-hint="0"></span></div>
+      </div>
+      <button class="btn primary" type="button" data-action="play" data-focus>Play</button>
+      <button class="btn" type="button" data-action="settings">Settings</button>
+      <p class="hint keys-only">Space start · P pause · R restart · F fullscreen · M mute</p>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="settings" hidden>
+    <div class="panel boxed">
+      <h2>Settings</h2>
+      <div class="setting">
+        <span>Controls</span>
+        <div class="seg" role="group" aria-label="Controls">
+          <button type="button" data-setting="controls" data-value="keys">Keyboard</button>
+          <button type="button" data-setting="controls" data-value="touch">Touch</button>
+        </div>
+      </div>
+      <div class="setting" id="row-keys">
+        <span>Player 1 keys</span>
+        <div class="seg" role="group" aria-label="Player 1 keys">
+          <button type="button" data-setting="p1Keys" data-value="wasd">A / D</button>
+          <button type="button" data-setting="p1Keys" data-value="arrows">← / →</button>
+        </div>
+        <div class="assign"><b>P1: <i data-hint="0"></i></b><b>P2: <i data-hint="1"></i></b></div>
+      </div>
+      <div class="setting">
+        <span>Starting lives per player</span>
+        <div class="seg stepper">
+          <button type="button" data-lives="-1" aria-label="Fewer lives">−</button>
+          <output id="lives-value">0</output>
+          <button type="button" data-lives="1" aria-label="More lives">+</button>
+        </div>
+        <small id="lives-note"></small>
+      </div>
+      <div class="setting">
+        <span>Round length</span>
+        <div class="seg stepper">
+          <button type="button" data-round-step="-5" aria-label="Fewer bounces">−</button>
+          <output id="round-value">15</output>
+          <button type="button" data-round-step="5" aria-label="More bounces">+</button>
+        </div>
+        <small id="round-note"></small>
+      </div>
+      <div class="setting">
+        <span>Sound</span>
+        <div class="seg" role="group" aria-label="Sound">
+          <button type="button" data-setting="sound" data-value="on">On</button>
+          <button type="button" data-setting="sound" data-value="off">Off</button>
+        </div>
+      </div>
+      <div class="setting">
+        <span>Shake and flashes</span>
+        <div class="seg" role="group" aria-label="Shake and flashes">
+          <button type="button" data-setting="effects" data-value="full">Full</button>
+          <button type="button" data-setting="effects" data-value="reduced">Reduced</button>
+        </div>
+      </div>
+      <button class="btn primary" type="button" data-action="done" data-focus>Done</button>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="upgrade" hidden>
+    <div class="panel boxed upgrade-panel">
+      <div class="upgrade-header">
+        <h2 id="upgrade-title">Round 1 Complete!</h2>
+        <p class="lede">Choose your team upgrades</p>
+      </div>
+
+      <!-- Player 2 (Top) -->
+      <div class="upgrade-player-section" data-player="1">
+        <div class="upgrade-player-header">
+          <span class="player-tag p2-tag">PLAYER 2</span>
+          <span class="upgrade-status" id="p2-upgrade-status">Choose 1</span>
+        </div>
+        <div class="upgrade-choices">
+          <button class="upgrade-card" type="button" data-player="1" data-upgrade="lives">
+            <div class="upgrade-icon">❤️</div>
+            <div class="upgrade-info">
+              <b>Extra Life</b>
+              <small>+1 miss save</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="1-lives">←</kbd>
+          </button>
+          <button class="upgrade-card" type="button" data-player="1" data-upgrade="wider">
+            <div class="upgrade-icon">↔️</div>
+            <div class="upgrade-info">
+              <b>Wider Paddle</b>
+              <small>+20% width</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="1-wider">↓</kbd>
+          </button>
+          <button class="upgrade-card" type="button" data-player="1" data-upgrade="luck">
+            <div class="upgrade-icon">🍀</div>
+            <div class="upgrade-info">
+              <b>Better Luck</b>
+              <small>More good bubbles</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="1-luck">→</kbd>
+          </button>
+        </div>
+      </div>
+
+      <!-- Player 1 (Bottom) -->
+      <div class="upgrade-player-section" data-player="0">
+        <div class="upgrade-player-header">
+          <span class="player-tag p1-tag">PLAYER 1</span>
+          <span class="upgrade-status" id="p1-upgrade-status">Choose 1</span>
+        </div>
+        <div class="upgrade-choices">
+          <button class="upgrade-card" type="button" data-player="0" data-upgrade="lives">
+            <div class="upgrade-icon">❤️</div>
+            <div class="upgrade-info">
+              <b>Extra Life</b>
+              <small>+1 miss save</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="0-lives">A</kbd>
+          </button>
+          <button class="upgrade-card" type="button" data-player="0" data-upgrade="wider">
+            <div class="upgrade-icon">↔️</div>
+            <div class="upgrade-info">
+              <b>Wider Paddle</b>
+              <small>+20% width</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="0-wider">S</kbd>
+          </button>
+          <button class="upgrade-card" type="button" data-player="0" data-upgrade="luck">
+            <div class="upgrade-icon">🍀</div>
+            <div class="upgrade-info">
+              <b>Better Luck</b>
+              <small>More good bubbles</small>
+            </div>
+            <kbd class="upgrade-key" data-key-for="0-luck">D</kbd>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="pause" hidden>
+    <div class="panel boxed">
+      <h2>Paused</h2>
+      <button class="btn primary" type="button" data-action="resume" data-focus>Resume</button>
+      <div class="btn-row">
+        <button class="btn" type="button" data-action="restart">Restart</button>
+        <button class="btn" type="button" data-action="settings">Settings</button>
+      </div>
+      <button class="btn" type="button" data-action="quit">Main menu</button>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="over" hidden>
+    <div class="panel boxed" role="status">
+      <h2>Game over</h2>
+      <p id="over-who"></p>
+      <p class="final" id="over-score">0</p>
+      <p class="final-label">Bounces</p>
+      <p class="newbest" id="over-newbest" hidden>New best!</p>
+      <p class="best"><span id="over-lives">Best score</span><b id="over-best">0</b></p>
+      <button class="btn primary" type="button" data-action="again" data-focus>Play again</button>
+      <div class="btn-row">
+        <button class="btn" type="button" data-action="settings">Settings</button>
+        <button class="btn" type="button" data-action="quit">Main menu</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" role="alert" hidden></div>
+</main>
