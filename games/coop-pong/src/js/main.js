@@ -10,6 +10,9 @@
     const game = new CP.Game(settings);
     const fx = new CP.Effects(settings);
     const audio = new CP.Audio(settings);
+    // Start the menu music now; browsers that block autoplay keep it running
+    // silently until the first tap or key press unmutes it.
+    audio.startMusic();
     const renderer = new CP.Renderer(canvas, settings);
     CP.attachJuice(game, fx, audio);
     const ui = new CP.UI({ game, settings, audio });

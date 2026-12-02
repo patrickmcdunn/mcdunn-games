@@ -10,6 +10,7 @@
       this.settings = settings;
       this.ctx = null;
       this.music = null;
+      this.unlocked = false;
       settings.on('change', ({ name }) => {
         if (name === 'sound' || name === 'sfxVolume' || name === 'musicVolume') this.applyVolume();
       });
@@ -17,6 +18,7 @@
 
     /** Browsers only allow audio after a tap or key press; call from those handlers. */
     unlock() {
+      this.unlocked = true;
       const Ctor = window.AudioContext || window.webkitAudioContext;
       if (!Ctor) return;
       try {
@@ -44,8 +46,10 @@
       return 'assets/Music/fsm-team-ride-that-train.wav';
     }
 
-    startMusic() {
+    startMusic(muted) {
+      const mute = muted === undefined ? !this.settings.get('sound') : muted;
       if (this.music) {
+        this.music.muted = mute;
         if (this.music.paused) this.music.play().catch(() => {});
         return;
       }
@@ -54,8 +58,17 @@
         m.loop = true;
         m.preload = 'auto';
         m.volume = this.musicLevel();
+        m.muted = mute;
         this.music = m;
-        m.play().catch(() => {});
+        // Try real playback first; if the browser blocks autoplay, keep the track
+        // running silently so the first tap or key can unmute it in place.
+        const retryMuted = () => {
+          if (this.unlocked || m.muted) return;
+          m.muted = true;
+          m.play().catch(() => {});
+        };
+        const playing = m.play();
+        if (playing && playing.catch) playing.catch(retryMuted);
       } catch (e) { this.music = null; }
     }
 
@@ -71,7 +84,10 @@
 
     applyVolume() {
       if (this.master) this.master.gain.value = this.sfxLevel();
-      if (this.music) this.music.volume = this.musicLevel();
+      if (this.music) {
+        this.music.volume = this.musicLevel();
+        this.music.muted = !this.settings.get('sound');
+      }
     }
 
     get ready() { return this.ctx && this.sfxLevel() > 0 && this.ctx.state === 'running'; }
