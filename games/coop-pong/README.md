@@ -91,4 +91,5 @@ Monoton and Chakra Petch (SIL Open Font License 1.1) are embedded in `src/fonts.
 
 `src/assets/Music/fsm-team-ride-that-train.wav` is the original track.
 `fsm-team-ride-that-train-16k.wav` is a mono 16 kHz copy used by the game and embedded into the
-single-file builds; regenerate it if the track changes.
+single-file builds; regenerate it if the track changes. Music starts as soon as the page loads.
+Browsers that block autoplay keep the track running muted until the first tap or key press.
