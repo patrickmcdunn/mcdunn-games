@@ -65,6 +65,20 @@
           <button type="button" data-setting="sound" data-value="off">Off</button>
         </div>
       </div>
+      <div class="setting" id="row-sfx-volume">
+        <span>Sound effects volume</span>
+        <div class="volume-row">
+          <input id="sfx-volume" type="range" min="0" max="100" step="1" value="55" aria-label="Sound effects volume">
+          <output id="sfx-volume-value">55%</output>
+        </div>
+      </div>
+      <div class="setting" id="row-music-volume">
+        <span>Music volume</span>
+        <div class="volume-row">
+          <input id="music-volume" type="range" min="0" max="100" step="1" value="30" aria-label="Music volume">
+          <output id="music-volume-value">30%</output>
+        </div>
+      </div>
       <div class="setting">
         <span>Shake and flashes</span>
         <div class="seg" role="group" aria-label="Shake and flashes">
@@ -96,7 +110,7 @@
               <b>Extra Life</b>
               <small>+1 miss save</small>
             </div>
-            <kbd class="upgrade-key" data-key-for="1-lives">←</kbd>
+            <span class="upgrade-lock" hidden>🔒 Beat Round 2 to unlock</span>
           </button>
           <button class="upgrade-card" type="button" data-player="1" data-upgrade="wider">
             <div class="upgrade-icon">↔️</div>
@@ -104,7 +118,6 @@
               <b>Wider Paddle</b>
               <small>+20% width</small>
             </div>
-            <kbd class="upgrade-key" data-key-for="1-wider">↓</kbd>
           </button>
           <button class="upgrade-card" type="button" data-player="1" data-upgrade="luck">
             <div class="upgrade-icon">🍀</div>
@@ -112,7 +125,6 @@
               <b>Better Luck</b>
               <small>More good bubbles</small>
             </div>
-            <kbd class="upgrade-key" data-key-for="1-luck">→</kbd>
           </button>
         </div>
       </div>
@@ -130,7 +142,7 @@
               <b>Extra Life</b>
               <small>+1 miss save</small>
             </div>
-            <kbd class="upgrade-key" data-key-for="0-lives">A</kbd>
+            <span class="upgrade-lock" hidden>🔒 Beat Round 2 to unlock</span>
           </button>
           <button class="upgrade-card" type="button" data-player="0" data-upgrade="wider">
             <div class="upgrade-icon">↔️</div>
@@ -138,7 +150,6 @@
               <b>Wider Paddle</b>
               <small>+20% width</small>
             </div>
-            <kbd class="upgrade-key" data-key-for="0-wider">S</kbd>
           </button>
           <button class="upgrade-card" type="button" data-player="0" data-upgrade="luck">
             <div class="upgrade-icon">🍀</div>
@@ -146,7 +157,6 @@
               <b>Better Luck</b>
               <small>More good bubbles</small>
             </div>
-            <kbd class="upgrade-key" data-key-for="0-luck">D</kbd>
           </button>
         </div>
       </div>

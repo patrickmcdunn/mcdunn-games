@@ -13,7 +13,8 @@ CP.CONFIG = {
     baseStartSpeed: 500,
     speedPerRound: 35,       // base speed ticks up 35 units per round
     intraRoundRamp: 240,     // speed builds over the bounces in each round
-    maxSpeed: 1200
+    maxSpeed: 1200,
+    extraLifeUnlockRound: 2  // Extra Life upgrades unlock after this round is cleared
   },
 
   paddle: {

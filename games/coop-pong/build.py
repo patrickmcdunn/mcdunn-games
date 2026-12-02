@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """Bundle src/ into single-file builds. No dependencies.
 
-  dist/coop-pong.html   standalone page: open it directly or put it on any web host
-  dist/artifact.html    the same game as a page fragment for hosts that add <html>/<head>
-  src/index.html        development page that loads the separate source files
+  dist/coop-pong.html                       standalone page: open it directly or put it on any web host
+  dist/artifact.html                        the same game as a page fragment for hosts that add <html>/<head>
+  src/index.html                            development page that loads the separate source files
+  ../../public/games/cooperative-pong/       published site page
+    index.html                              (same as dist/coop-pong.html)
 """
+import base64
 from pathlib import Path
 
 ROOT = Path(__file__).parent
 SRC = ROOT / "src"
 DIST = ROOT / "dist"
+PUBLIC = ROOT.parent.parent / "public" / "games" / "cooperative-pong"
+MUSIC = SRC / "assets" / "Music" / "fsm-team-ride-that-train-16k.wav"
 
 # Load order matters: each file adds to the shared CP namespace.
 SCRIPTS = [
@@ -43,16 +48,24 @@ def main():
     js = "\n".join((SRC / "js" / f"{name}.js").read_text() for name in SCRIPTS)
     assert "</script" not in js.lower()
 
+    music_data = "data:audio/wav;base64," + base64.b64encode(MUSIC.read_bytes()).decode("ascii")
+    music_script = f'window.CP=window.CP||{{}};CP.MUSIC_DATA="{music_data}";\n'
+    dev_music_script = 'window.CP=window.CP||{};CP.MUSIC_SRC="assets/Music/fsm-team-ride-that-train-16k.wav";\n'
+
     inline = f"<style>\n{css}</style>\n"
-    script = f"<script>\n{js}</script>\n"
+    script = f"<script>\n{music_script}{js}</script>\n"
 
     dist_html = head(f"<style>{SAFE_AREA}</style>\n{inline}") + body + script + "</body>\n</html>\n"
     (DIST / "coop-pong.html").write_text(dist_html)
     (ROOT / "coop-pong.html").write_text(dist_html)
-    (DIST / "artifact.html").write_text(f"<title>{TITLE}</title>\n{inline}{body}{script}")
+    (DIST / "artifact.html").write_text(
+        f"<title>{TITLE}</title>\n{inline}{body}<script>\n{music_script}{js}</script>")
+    PUBLIC.mkdir(parents=True, exist_ok=True)
+    (PUBLIC / "index.html").write_text(dist_html)
 
     links = "".join(f"<link rel=\"stylesheet\" href=\"{name}\">\n" for name in STYLES)
-    tags = "".join(f"<script src=\"js/{name}.js\"></script>\n" for name in SCRIPTS)
+    tags = f"<script>{dev_music_script}</script>\n" + "".join(
+        f"<script src=\"js/{name}.js\"></script>\n" for name in SCRIPTS)
     (SRC / "index.html").write_text(
         head(f"<style>{SAFE_AREA}</style>\n{links}") + body + tags + "</body>\n</html>\n")
 

@@ -1,4 +1,4 @@
-/* All sound is synthesised with Web Audio, so there are no files to load. */
+/* Sound effects are synthesised with Web Audio; background music plays from a file. */
 (function (CP) {
   const { clamp, rand } = CP.util;
   // Minor pentatonic, so a long rally climbs like a melody.
@@ -9,7 +9,10 @@
     constructor(settings) {
       this.settings = settings;
       this.ctx = null;
-      settings.on('change', ({ name }) => { if (name === 'sound') this.applyVolume(); });
+      this.music = null;
+      settings.on('change', ({ name }) => {
+        if (name === 'sound' || name === 'sfxVolume' || name === 'musicVolume') this.applyVolume();
+      });
     }
 
     /** Browsers only allow audio after a tap or key press; call from those handlers. */
@@ -31,14 +34,47 @@
           this.applyVolume();
         }
         if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+        this.startMusic();
       } catch (e) { this.ctx = null; }
     }
 
-    applyVolume() {
-      if (this.master) this.master.gain.value = this.settings.get('sound') ? 0.55 : 0;
+    musicSrc() {
+      if (CP.MUSIC_DATA) return CP.MUSIC_DATA;
+      if (CP.MUSIC_SRC) return CP.MUSIC_SRC;
+      return 'assets/Music/fsm-team-ride-that-train.wav';
     }
 
-    get ready() { return this.ctx && this.settings.get('sound') && this.ctx.state === 'running'; }
+    startMusic() {
+      if (this.music) {
+        if (this.music.paused) this.music.play().catch(() => {});
+        return;
+      }
+      try {
+        const m = new window.Audio(this.musicSrc());
+        m.loop = true;
+        m.preload = 'auto';
+        m.volume = this.musicLevel();
+        this.music = m;
+        m.play().catch(() => {});
+      } catch (e) { this.music = null; }
+    }
+
+    sfxLevel() {
+      return this.settings.get('sound') ? clamp(Number(this.settings.get('sfxVolume')) || 0, 0, 1) : 0;
+    }
+
+    musicLevel() {
+      const base = this.settings.get('sound') ? clamp(Number(this.settings.get('musicVolume')) || 0, 0, 1) : 0;
+      // Keep background music clearly under effects.
+      return base * 0.6;
+    }
+
+    applyVolume() {
+      if (this.master) this.master.gain.value = this.sfxLevel();
+      if (this.music) this.music.volume = this.musicLevel();
+    }
+
+    get ready() { return this.ctx && this.sfxLevel() > 0 && this.ctx.state === 'running'; }
 
     envelope(gain, start, dur, peak) {
       gain.gain.setValueAtTime(0.0001, start);
