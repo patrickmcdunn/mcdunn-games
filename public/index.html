@@ -1,0 +1,566 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1533">
+<title>McDunn Games</title>
+
+<style>
+:root {
+  --bg: #0b1533;
+  --panel: #101e40;
+  --tile: #192747;
+  --text: #e8edf9;
+  --muted: #9aa9c8;
+  --orange: #ff9b32;
+  --border: #344365;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+}
+
+button, input, select { font: inherit; }
+
+.topbar {
+  min-height: 76px;
+  background: #0d1939;
+  border-bottom: 1px solid #263658;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 5%;
+  gap: 24px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* Logo */
+.logo,
+.logo:link,
+.logo:visited,
+.logo:hover,
+.logo:active {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+
+.logo span {
+  color: #a78bfa;
+}
+
+/* Expandable toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.tool-button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 6px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: color .2s, background .2s, border-color .2s;
+}
+
+.tool-button:hover,
+.tool.open .tool-button {
+  color: white;
+  background: #182747;
+  border-color: var(--border);
+}
+
+.tool-button svg {
+  width: 21px;
+  height: 21px;
+}
+
+.tool select,
+.tool input {
+  width: 0;
+  opacity: 0;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+  background: #182747;
+  color: var(--text);
+  border-radius: 5px;
+  outline: none;
+  transition: width .25s ease, opacity .2s ease, padding .25s ease;
+}
+
+.tool.open select {
+  width: 175px;
+  opacity: 1;
+  pointer-events: auto;
+  padding: 10px;
+  border: 1px solid var(--border);
+  margin-left: 7px;
+}
+
+.tool.open input {
+  width: 190px;
+  opacity: 1;
+  pointer-events: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  margin-left: 7px;
+}
+
+.tool select:focus,
+.tool input:focus {
+  border-color: var(--orange);
+}
+
+main {
+  width: 90%;
+  max-width: 1500px;
+  margin: 28px auto 150px;
+}
+
+.library {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.game {
+  position: relative;
+  aspect-ratio: 1.65 / 1;
+  background: var(--tile);
+  border: 2px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color .12s, transform .12s;
+  min-width: 0;
+}
+
+.game:hover {
+  border-color: #8799bd;
+}
+
+.game.selected {
+  border: 4px solid var(--orange);
+  box-shadow: 0 0 18px #ff9b3266;
+  z-index: 1;
+  transform: scale(1.015);
+}
+
+.game-art {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 30% 25%, #a78bfa77, transparent 45%),
+    linear-gradient(135deg, #573a94, #171b46);
+}
+
+.game-art .emoji {
+  font-size: clamp(45px, 7vw, 95px);
+  filter: drop-shadow(0 8px 5px #0008);
+}
+
+.game-art::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, #071126bb);
+}
+
+.game-title {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  right: 12px;
+  font-size: clamp(13px, 1.3vw, 19px);
+  font-weight: bold;
+  text-shadow: 0 2px 5px black;
+  z-index: 1;
+}
+
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  min-height: 112px;
+  background: #0d1939;
+  border-top: 1px solid #263658;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 18px 6%;
+  z-index: 10;
+}
+
+.game-details {
+  min-width: 0;
+}
+
+.game-details h2 {
+  margin: 0 0 7px;
+  font-size: 21px;
+}
+
+.game-details p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Play button */
+.play-button {
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  background: linear-gradient(135deg, #ffb34f, #ff8b24);
+  color: #24152a;
+  border: 1px solid #ffd08a;
+  border-radius: 7px;
+  padding: 16px 43px;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: .4px;
+  cursor: pointer;
+  box-shadow:
+    0 4px 0 #a94f18,
+    0 7px 18px #ff922833;
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    filter .18s ease;
+}
+
+.play-button::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -70%;
+  width: 45%;
+  height: 200%;
+  background: #ffffff55;
+  transform: rotate(25deg);
+  transition: left .45s ease;
+}
+
+.play-button:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 7px 0 #a94f18,
+    0 12px 26px #ff922866;
+  filter: brightness(1.1);
+}
+
+.play-button:hover::before {
+  left: 130%;
+}
+
+.play-button:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #a94f18,
+    0 3px 8px #ff922833;
+}
+
+.play-button .arrow {
+  font-size: 23px;
+  line-height: 1;
+  transition: transform .18s ease;
+}
+
+.play-button:hover .arrow {
+  transform: translateX(5px);
+}
+
+@media (max-width: 900px) {
+  .library { grid-template-columns: repeat(3, 1fr); }
+  main { width: 94%; }
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    padding: 12px 4%;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .logo { font-size: 20px; }
+
+  .toolbar {
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .tool.open select { width: 145px; }
+  .tool.open input { width: 125px; }
+
+  .library {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  main {
+    width: 96%;
+    margin-top: 12px;
+    margin-bottom: 130px;
+  }
+
+  .bottom-bar {
+    min-height: 105px;
+    padding: 14px 4%;
+    gap: 12px;
+  }
+
+  .game-details h2 { font-size: 16px; }
+  .game-details p { font-size: 12px; }
+
+  .play-button {
+    padding: 14px 22px;
+    font-size: 14px;
+    gap: 8px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <a class="logo" href="/">McDunn<span>Games</span></a>
+
+  <div class="toolbar">
+
+    <div class="tool" id="sortTool">
+      <button class="tool-button" id="sortToggle"
+        aria-label="Sort games" title="Sort games">
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h16M7 12h10m-7 6h4"/>
+        </svg>
+      </button>
+      <select id="sort" aria-label="Sort games">
+        <option value="recent">Recently Played</option>
+        <option value="popular">Most Played</option>
+        <option value="az">A–Z</option>
+      </select>
+    </div>
+
+    <div class="tool" id="searchTool">
+      <button class="tool-button" id="searchToggle"
+        aria-label="Search games" title="Search games">
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m16 16 4 4"/>
+        </svg>
+      </button>
+      <input id="search" type="search"
+        placeholder="Search games..." aria-label="Search games">
+    </div>
+
+  </div>
+</header>
+
+<main>
+  <section class="library" id="library"></section>
+</main>
+
+<footer class="bottom-bar">
+  <div class="game-details">
+    <h2 id="selectedTitle">Cooperative Pong</h2>
+    <p id="selectedDescription">
+      Two players. One ball. Work together to keep it alive for as long as possible.
+    </p>
+  </div>
+
+  <button class="play-button" id="playButton">
+    Play <span class="arrow">→</span>
+  </button>
+</footer>
+
+<script>
+const games = [
+  {
+    id: "cooperative-pong",
+    name: "Cooperative Pong",
+    emoji: "🏓",
+    description: "Two players. One ball. Work together to keep it alive for as long as possible.",
+    url: "/games/cooperative-pong/",
+    plays: 0,
+    lastPlayed: 0
+  }
+];
+
+let selectedId = games[0].id;
+
+const library = document.getElementById("library");
+const title = document.getElementById("selectedTitle");
+const description = document.getElementById("selectedDescription");
+const playButton = document.getElementById("playButton");
+
+function visibleGames() {
+  let result = [...games];
+  const sort = document.getElementById("sort").value;
+  const search = document.getElementById("search").value.toLowerCase();
+
+  if (sort === "popular") {
+    result.sort((a, b) => b.plays - a.plays);
+  } else if (sort === "az") {
+    result.sort((a, b) => a.name.localeCompare(b.name));
+  } else {
+    result.sort((a, b) => b.lastPlayed - a.lastPlayed);
+  }
+
+  return result.filter(game =>
+    game.name.toLowerCase().includes(search)
+  );
+}
+
+function render() {
+  const visible = visibleGames();
+
+  if (!visible.some(game => game.id === selectedId)) {
+    selectedId = visible.length ? visible[0].id : null;
+  }
+
+  library.innerHTML = "";
+
+  if (!visible.length) {
+    library.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px;color:#9aa9c8">No games found.</div>';
+  }
+
+  visible.forEach(game => {
+    const card = document.createElement("article");
+    card.className = "game" +
+      (game.id === selectedId ? " selected" : "");
+
+    card.innerHTML = `
+      <div class="game-art">
+        <span class="emoji">${game.emoji}</span>
+        <div class="game-title">${game.name}</div>
+      </div>
+    `;
+
+    card.addEventListener("click", () => {
+      selectedId = game.id;
+      render();
+    });
+
+    library.appendChild(card);
+  });
+
+  const selected = games.find(game => game.id === selectedId);
+
+  if (selected) {
+    title.textContent = selected.name;
+    description.textContent = selected.description;
+    playButton.disabled = false;
+  } else {
+    title.textContent = "No games found";
+    description.textContent = "Try a different search.";
+    playButton.disabled = true;
+  }
+}
+
+function toggleTool(toolId, otherToolId, inputId) {
+  const tool = document.getElementById(toolId);
+  const other = document.getElementById(otherToolId);
+  const wasOpen = tool.classList.contains("open");
+
+  other.classList.remove("open");
+  tool.classList.toggle("open", !wasOpen);
+
+  if (!wasOpen && inputId) {
+    setTimeout(() => document.getElementById(inputId).focus(), 250);
+  }
+}
+
+document.getElementById("sortToggle").addEventListener("click", () => {
+  toggleTool("sortTool", "searchTool");
+});
+
+document.getElementById("searchToggle").addEventListener("click", () => {
+  toggleTool("searchTool", "sortTool", "search");
+});
+
+document.getElementById("sort").addEventListener("change", render);
+document.getElementById("search").addEventListener("input", render);
+
+playButton.addEventListener("click", () => {
+  const game = games.find(g => g.id === selectedId);
+  if (!game || !game.url) return;
+
+  game.plays++;
+  game.lastPlayed = Date.now();
+  window.location.href = game.url;
+});
+
+document.addEventListener("keydown", event => {
+  if (event.target.matches("input, select")) return;
+
+  const visible = visibleGames();
+  if (!visible.length) return;
+
+  const index = visible.findIndex(g => g.id === selectedId);
+
+  if (event.key === "ArrowRight" ||
+      event.key === "ArrowLeft" ||
+      event.key === "ArrowDown" ||
+      event.key === "ArrowUp") {
+    event.preventDefault();
+    selectedId = visible[index].id;
+    render();
+  } else if (event.key === "Enter") {
+    playButton.click();
+  } else if (event.key === "Escape") {
+    document.getElementById("sortTool").classList.remove("open");
+    document.getElementById("searchTool").classList.remove("open");
+  }
+});
+
+render();
+</script>
+
+</body>
+</html>
