@@ -52,6 +52,17 @@
         this.settings.set(name, name === 'sound' ? raw === 'on' : raw);
         if (name === 'sound') this.audio.click();
       });
+      const onRange = (sel, name) => {
+        const el = $(sel);
+        if (!el) return;
+        el.addEventListener('input', (e) => {
+          this.audio.unlock();
+          this.settings.set(name, Number(e.target.value) / 100);
+        });
+        el.addEventListener('change', () => this.audio.click());
+      };
+      onRange('#sfx-volume', 'sfxVolume');
+      onRange('#music-volume', 'musicVolume');
       on('[data-lives]', (e, el) => this.settings.set('lives', this.settings.get('lives') + Number(el.dataset.lives)));
       on('[data-round-step]', (e, el) => {
         const current = this.settings.get('roundLength') || 15;
@@ -111,9 +122,14 @@
       this.show('upgrade');
       const title = $('#upgrade-title');
       if (title) title.textContent = `Round ${g.round} Complete!`;
+      const livesLocked = !g.extraLifeUnlocked();
       $$('.upgrade-card').forEach((card) => {
+        const locked = livesLocked && card.dataset.upgrade === 'lives';
         card.classList.remove('is-selected');
-        card.disabled = false;
+        card.classList.toggle('is-locked', locked);
+        card.disabled = locked;
+        const note = card.querySelector('.upgrade-lock');
+        if (note) note.hidden = !locked;
       });
       const p1Status = $('#p1-upgrade-status');
       if (p1Status) {
@@ -125,29 +141,6 @@
         p2Status.textContent = 'Choose 1';
         p2Status.classList.remove('is-ready');
       }
-      this.renderUpgradeKeyHints();
-    }
-
-    renderUpgradeKeyHints() {
-      const touch = this.settings.get('controls') === 'touch';
-      const p1Wasd = this.settings.get('p1Keys') === 'wasd';
-      $$('.upgrade-key').forEach((el) => {
-        el.hidden = touch;
-      });
-      if (touch) return;
-      const k0l = $('[data-key-for="0-lives"]');
-      const k0w = $('[data-key-for="0-wider"]');
-      const k0u = $('[data-key-for="0-luck"]');
-      if (k0l) k0l.textContent = p1Wasd ? 'A' : '←';
-      if (k0w) k0w.textContent = p1Wasd ? 'S' : '↓';
-      if (k0u) k0u.textContent = p1Wasd ? 'D' : '→';
-
-      const k1l = $('[data-key-for="1-lives"]');
-      const k1w = $('[data-key-for="1-wider"]');
-      const k1u = $('[data-key-for="1-luck"]');
-      if (k1l) k1l.textContent = p1Wasd ? '←' : 'A';
-      if (k1w) k1w.textContent = p1Wasd ? '↓' : 'S';
-      if (k1u) k1u.textContent = p1Wasd ? '→' : 'D';
     }
 
     chooseUpgrade(player, upgrade) {
@@ -212,6 +205,7 @@
     toggleSound() {
       this.settings.set('sound', !this.settings.get('sound'));
       this.toast(this.settings.get('sound') ? 'Sound on' : 'Sound off');
+      if (this.settings.get('sound')) this.audio.startMusic();
     }
 
     toast(message) {
@@ -233,6 +227,21 @@
         el.setAttribute('aria-pressed', String(current === el.dataset.value));
       });
       $('#row-keys').hidden = touch;
+      const soundOn = s.get('sound');
+      const sfxRow = $('#row-sfx-volume');
+      if (sfxRow) sfxRow.hidden = !soundOn;
+      const musicRow = $('#row-music-volume');
+      if (musicRow) musicRow.hidden = !soundOn;
+      const sfx = Math.round(CP.util.clamp(Number(s.get('sfxVolume')) * 100, 0, 100));
+      const sfxInput = $('#sfx-volume');
+      if (sfxInput) sfxInput.value = String(sfx);
+      const sfxOut = $('#sfx-volume-value');
+      if (sfxOut) sfxOut.textContent = `${sfx}%`;
+      const music = Math.round(CP.util.clamp(Number(s.get('musicVolume')) * 100, 0, 100));
+      const musicInput = $('#music-volume');
+      if (musicInput) musicInput.value = String(music);
+      const musicOut = $('#music-volume-value');
+      if (musicOut) musicOut.textContent = `${music}%`;
       const lives = s.get('lives');
       $('#lives-value').textContent = lives;
       $('[data-lives="-1"]').disabled = lives <= CP.CONFIG.lives.min;
@@ -261,7 +270,6 @@
         $$(`[data-hint="${player}"]`).forEach((el) => { el.textContent = hint; });
       }
       $$('.keys-only').forEach((el) => { el.hidden = touch; });
-      this.renderUpgradeKeyHints();
       this.renderButtons();
     }
 

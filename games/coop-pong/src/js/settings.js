@@ -20,6 +20,8 @@
         lives: 0,
         roundLength: 15,
         sound: true,
+        sfxVolume: 0.55,
+        musicVolume: 0.3,
         effects: media('(prefers-reduced-motion: reduce)') ? 'reduced' : 'full'
       };
       const saved = storage.get(KEY, {}) || {};
@@ -31,6 +33,10 @@
       v.lives = clamp(Math.round(Number(v.lives) || 0), CP.CONFIG.lives.min, CP.CONFIG.lives.max);
       v.roundLength = clamp(Math.round(Number(v.roundLength) || 15), 5, 50);
       v.sound = v.sound !== false;
+      v.sfxVolume = clamp(Number(v.sfxVolume), 0, 1);
+      v.musicVolume = clamp(Number(v.musicVolume), 0, 1);
+      if (!Number.isFinite(v.sfxVolume)) v.sfxVolume = defaults.sfxVolume;
+      if (!Number.isFinite(v.musicVolume)) v.musicVolume = defaults.musicVolume;
       this.best = storage.get(BEST_KEY, {}) || {};
     }
 
@@ -39,6 +45,7 @@
     set(name, value) {
       if (name === 'lives') value = clamp(value, CP.CONFIG.lives.min, CP.CONFIG.lives.max);
       if (name === 'roundLength') value = clamp(value, 5, 50);
+      if (name === 'sfxVolume' || name === 'musicVolume') value = clamp(Math.round(Number(value) * 100) / 100, 0, 1);
       if (this.values[name] === value) return;
       this.values[name] = value;
       storage.set(KEY, this.values);

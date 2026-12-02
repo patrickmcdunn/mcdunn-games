@@ -321,9 +321,16 @@
       this.events.emit('roundComplete', { round: this.round, score: this.score });
     }
 
+    /** Extra Life is held back until the team clears round 2. */
+    extraLifeUnlocked() {
+      const unlockRound = (CP.CONFIG.round && CP.CONFIG.round.extraLifeUnlockRound) || 2;
+      return this.round >= unlockRound;
+    }
+
     chooseUpgrade(player, upgradeType) {
       if (this.state !== 'upgrade') return false;
       if (this.pendingUpgrades[player]) return false;
+      if (upgradeType === 'lives' && !this.extraLifeUnlocked()) return false;
       this.pendingUpgrades[player] = upgradeType;
       this.paddles[player].applyUpgrade(upgradeType);
       this.events.emit('upgradeChosen', { player, upgrade: upgradeType });

@@ -50,22 +50,6 @@
 
       if (/^Arrow/.test(code)) e.preventDefault();
 
-      if (this.game.state === 'upgrade' && this.actions.chooseUpgrade) {
-        const p1Wasd = this.settings.get('p1Keys') === 'wasd';
-        const p0Keys = p1Wasd ? { KeyA: 'lives', KeyS: 'wider', KeyD: 'luck' } : { ArrowLeft: 'lives', ArrowDown: 'wider', ArrowRight: 'luck' };
-        const p1Keys = p1Wasd ? { ArrowLeft: 'lives', ArrowDown: 'wider', ArrowRight: 'luck' } : { KeyA: 'lives', KeyS: 'wider', KeyD: 'luck' };
-        if (p0Keys[code]) {
-          e.preventDefault();
-          this.actions.chooseUpgrade(0, p0Keys[code]);
-          return;
-        }
-        if (p1Keys[code]) {
-          e.preventDefault();
-          this.actions.chooseUpgrade(1, p1Keys[code]);
-          return;
-        }
-      }
-
       if (['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight'].includes(code)) {
         if (!this.held.has(code)) this.held.set(code, ++this.order);
         return;

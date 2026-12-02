@@ -1,7 +1,7 @@
 # Cooperative Pong
 
 Two players, two paddles, one shared score. Plain HTML, CSS and JavaScript with a canvas
-renderer and synthesised sound. No runtime dependencies.
+renderer, synthesised sound effects and looping background music. No runtime dependencies.
 
 ## Run it
 
@@ -9,7 +9,7 @@ Open `dist/coop-pong.html` in a browser, or upload that one file to any static w
 
 For development, edit the files in `src/` and open `src/index.html`. After editing, run:
 
-    python3 build.py               # rebuilds dist/ (and src/index.html from src/body.html)
+    python3 build.py               # rebuilds dist/, src/index.html and public/games/cooperative-pong/index.html
     python3 tests/test.py          # browser tests; needs Python Playwright with Chromium
 
 ## Controls
@@ -25,15 +25,16 @@ For development, edit the files in `src/` and open `src/index.html`. After editi
 | Mute | M | Settings |
 
 Settings can swap which player gets which keys, set 0 to 9 starting lives, adjust round length
-(5 to 50 bounces, default 15), turn sound off and reduce shake and flashes.
+(5 to 50 bounces, default 15), set sound effects and background music volumes, turn sound off
+and reduce shake and flashes.
 
 ## Rules as implemented
 
 - Game operates in rounds (default 15 bounces, configurable in Settings). Difficulty (ball speed)
   ramps up through each round, resets when the round is completed, and ticks up slightly with each new round.
 - Score counts total paddle bounces across all rounds. Shield saves do not count.
-- After each round, both players choose one upgrade:
-  - Extra Life (+1 life to survive a missed ball)
+- After each round, both players click one upgrade card:
+  - Extra Life (+1 life to survive a missed ball); locked until the team beats round 2
   - Wider Paddle (+20% base paddle width)
   - Better Luck (substantially increases positive modifier bubbles and reduces hazards)
 - Exactly one modifier bubble appears on each player's side of the court, gently drifting from
@@ -60,7 +61,7 @@ Settings can swap which player gets which keys, set 0 to 9 starting lives, adjus
 | `src/js/entities.js` | Paddle, ball, bubble, ghost |
 | `src/js/juice.js` | Maps game events to effects, sound and vibration |
 | `src/js/effects.js` | Particles, shake, flash, slow motion |
-| `src/js/audio.js` | Web Audio synth sounds |
+| `src/js/audio.js` | Web Audio synth sounds and background music |
 | `src/js/renderer.js` | Canvas drawing |
 | `src/js/input.js`, `fullscreen.js` | Keyboard, touch, fullscreen |
 | `src/js/ui.js`, `src/body.html`, `src/styles.css` | Menus and buttons |
@@ -85,3 +86,9 @@ For an instant effect, leave out `duration` and write `apply(game, ball)`.
 ## Fonts
 
 Monoton and Chakra Petch (SIL Open Font License 1.1) are embedded in `src/fonts.css`.
+
+## Music
+
+`src/assets/Music/fsm-team-ride-that-train.wav` is the original track.
+`fsm-team-ride-that-train-16k.wav` is a mono 16 kHz copy used by the game and embedded into the
+single-file builds; regenerate it if the track changes.

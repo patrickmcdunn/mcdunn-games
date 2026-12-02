@@ -197,6 +197,9 @@ button:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
 .stepper button { font-size: 1.4em; color: var(--ink); background: rgba(80, 60, 160, 0.35); }
 .stepper output { text-align: center; font-size: 1.5em; font-weight: 700; font-variant-numeric: tabular-nums; }
 .setting small { color: var(--muted); font-size: 0.8em; }
+.volume-row { display: flex; align-items: center; gap: 0.6em; justify-content: flex-end; min-width: 10.5em; }
+.volume-row input[type="range"] { width: 8.2em; accent-color: var(--gold); }
+.volume-row output { min-width: 2.8em; font-size: 0.9rem; text-align: right; color: var(--muted); }
 .assign { display: flex; justify-content: space-between; font-size: 0.85em; }
 .assign b:first-child { color: var(--p1); }
 .assign b:last-child { color: var(--p2); }
@@ -378,17 +381,30 @@ button:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
   line-height: 1.2;
 }
 
-.upgrade-key {
-  display: inline-block;
-  margin-top: 0.4em;
-  padding: 0.15em 0.5em;
-  font-family: var(--font);
-  font-size: 0.75em;
+.upgrade-card.is-locked:disabled {
+  opacity: 1;
+  filter: none;
+  cursor: default;
+  border-style: dashed;
+  background: rgba(14, 8, 38, 0.72);
+}
+
+.upgrade-card.is-locked:disabled .upgrade-icon,
+.upgrade-card.is-locked:disabled .upgrade-info {
+  opacity: 0.4;
+}
+
+.upgrade-lock {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 0.25em 0.15em;
+  font-size: 0.62em;
   font-weight: 700;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid var(--line);
+  line-height: 1.2;
+  text-align: center;
   color: var(--gold);
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 0 0 0.65em 0.65em;
 }
 
 @media (prefers-reduced-motion: reduce) {
