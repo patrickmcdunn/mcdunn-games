@@ -135,18 +135,43 @@ h2 { font-size: 1.9em; letter-spacing: 0.06em; text-transform: uppercase; text-s
 
 .lede { color: var(--muted); font-size: 1.05em; line-height: 1.4; text-wrap: balance; }
 
-.players { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; }
-.player {
-  --c: var(--p1);
-  padding: 0.6em 0.4em;
-  border: 2px solid var(--c);
-  border-radius: 0.7em;
+.mode-list { display: grid; gap: 0.6em; }
+.mode-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15em;
+  padding: 0.8em 3.2em 0.8em 1em;
+  border: 2px solid var(--line);
+  border-radius: 0.8em;
   background: rgba(10, 5, 28, 0.75);
-  box-shadow: 0 0 16px -4px var(--c), inset 0 0 16px -8px var(--c);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.08s, box-shadow 0.15s, border-color 0.15s;
 }
-.player[data-player="2"] { --c: var(--p2); }
-.player b { display: block; color: var(--c); font-size: 1.1em; text-transform: uppercase; letter-spacing: 0.06em; }
-.player span { font-size: 0.95em; }
+.mode-card::after {
+  content: "›";
+  position: absolute;
+  right: 0.8em;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.9em;
+  font-weight: 700;
+  color: var(--line);
+  transition: color 0.15s, transform 0.15s;
+}
+.mode-card:hover { border-color: var(--p1); box-shadow: 0 0 20px -6px var(--p1); }
+.mode-card:hover::after { color: var(--p1); transform: translate(3px, -50%); }
+.mode-card:active { transform: scale(0.97); }
+.mode-card[data-mode="versus"]:hover { border-color: var(--p2); box-shadow: 0 0 20px -6px var(--p2); }
+.mode-card[data-mode="versus"]:hover::after { color: var(--p2); }
+.mode-title { font-size: 1.3em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.mode-card[data-mode="coop"] .mode-title { color: var(--p1); text-shadow: 0 0 12px rgba(25, 240, 255, 0.5); }
+.mode-card[data-mode="versus"] .mode-title { color: var(--p2); text-shadow: 0 0 12px rgba(255, 46, 151, 0.5); }
+.mode-sub { font-size: 0.9em; color: var(--muted); }
 
 .btn {
   font: 700 1.05em var(--font);
@@ -221,6 +246,7 @@ button:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
   font-variant-numeric: tabular-nums;
   text-shadow: 0 0 12px #8f7bff, 0 0 40px #8f7bff;
 }
+.final.is-versus { font-size: 4.4em; letter-spacing: 0.02em; }
 .final-label { margin-top: -0.4em; color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.85em; }
 .best { display: flex; justify-content: space-between; align-items: baseline; padding: 0.55em 0.2em; border-block: 1px solid var(--line); }
 .best b { font-size: 1.7em; color: var(--gold); font-variant-numeric: tabular-nums; }
@@ -430,14 +456,18 @@ button:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
   <section class="screen" data-screen="menu">
     <div class="panel">
       <h1 class="title-logo"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+DQo8IURPQ1RZUEUgc3ZnIFBVQkxJQyAiLS8vVzNDLy9EVEQgU1ZHIDEuMS8vRU4iICJodHRwOi8vd3d3LnczLm9yZy9HcmFwaGljcy9TVkcvMS4xL0RURC9zdmcxMS5kdGQiPg0KPHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB2aWV3Qm94PSIwIDAgMTAwOSAzNDgiIHZlcnNpb249IjEuMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSIgeG1sbnM6YWZmaW5pdHk9Imh0dHBzOi8vd3d3LmFmZmluaXR5LnN0dWRpby8iIHN0eWxlPSJmaWxsLXJ1bGU6ZXZlbm9kZDtjbGlwLXJ1bGU6ZXZlbm9kZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLW1pdGVybGltaXQ6MjsiPg0KICAgIDxnIHRyYW5zZm9ybT0ibWF0cml4KDEsMCwwLDEsLTE2OS43OTU4NTMsLTM0NS43NDY2MzUpIj4NCiAgICAgICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjQ4Ljg0NCA1NzEuNDEzKSBzY2FsZSgwLjMzMzMzMyAtMC4zMzMzMzMpIiBmaWxsPSJ3aGl0ZSI+DQogICAgICAgIDxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGQ9Ik0zODAgNjMyQzQxNCA2MTMgNDQwIDU4NiA0NTkgNTUzQzQ3NyA1MTkgNDg2IDQ4MCA0ODYgNDM4QzQ4NiAzOTYgNDc3IDM1OSA0NTkgMzI2QzQ0MCAyOTQgNDEzIDI2OCAzODAgMjQ5QzM0NyAyMzEgMzA5IDIyMiAyNjcgMjIyQzI2NyAyMjIgMTU1IDIyMiAxNTUgMjIyQzE1NSAyMjIgMTU1IDAgMTU1IDBDMTU1IDAgMTM1IDAgMTM1IDBDMTM1IDAgMTM1IDI0MSAxMzUgMjQxQzEzNSAyNDEgMjY3IDI0MSAyNjcgMjQxQzMwNSAyNDEgMzQwIDI1MCAzNzEgMjY2QzQwMSAyODMgNDI1IDMwNiA0NDIgMzM2QzQ1OSAzNjUgNDY3IDQwMCA0NjcgNDM4QzQ2NyA0NzcgNDU5IDUxMyA0NDIgNTQzQzQyNSA1NzQgNDAxIDU5OCAzNzEgNjE1QzM0MCA2MzIgMzA1IDY0MSAyNjcgNjQxQzI2NyA2NDEgOTEgNjQxIDkxIDY0MUM5MSA2NDEgOTEgNjYwIDkxIDY2MEM5MSA2NjAgMjY3IDY2MCAyNjcgNjYwQzMwOSA2NjAgMzQ3IDY1MSAzODAgNjMyWk00MjIgNDM3QzQyMiA0ODQgNDA4IDUyNCAzNzggNTU1QzM0OCA1ODYgMzEyIDYwMSAyNjYgNjAxQzI2NiA2MDEgMTExIDYwMSAxMTEgNjAxQzExMSA2MDEgMTExIDAgMTExIDBDMTExIDAgNTAgMCA1MCAwQzUwIDAgNTAgNjYwIDUwIDY2MEM1MCA2NjAgNjkgNjYwIDY5IDY2MEM2OSA2NjAgNjkgMTkgNjkgMTlDNjkgMTkgOTIgMTkgOTIgMTlDOTIgMTkgOTIgNjIwIDkyIDYyMEM5MiA2MjAgMjY2IDYyMCAyNjYgNjIwQzMxNiA2MjAgMzU5IDYwMyAzOTIgNTY4QzQyNSA1MzQgNDQyIDQ5MCA0NDIgNDM3QzQ0MiAzODYgNDI1IDM0NCAzOTIgMzExQzM1OSAyNzggMzE2IDI2MiAyNjYgMjYyQzI2NiAyNjIgMTM1IDI2MiAxMzUgMjYyQzEzNSAyNjIgMTM1IDU4MSAxMzUgNTgxQzEzNSA1ODEgMjY3IDU4MSAyNjcgNTgxQzMwNiA1ODEgMzQwIDU2OCAzNjYgNTQxQzM5MSA1MTQgNDA0IDQ3OSA0MDQgNDM4QzQwNCAzOTggMzkxIDM2NSAzNjUgMzM5QzMzOSAzMTQgMzA2IDMwMSAyNjcgMzAxQzI2NyAzMDEgMTc1IDMwMSAxNzUgMzAxQzE3NSAzMDEgMTc1IDMyMCAxNzUgMzIwQzE3NSAzMjAgMjY3IDMyMCAyNjcgMzIwQzMwMiAzMjAgMzI5IDMzMSAzNTIgMzUzQzM3NCAzNzUgMzg1IDQwMyAzODUgNDM4QzM4NSA0NzUgMzc0IDUwNCAzNTIgNTI3QzMyOSA1NTEgMzAxIDU2MiAyNjcgNTYyQzI2NyA1NjIgMTU0IDU2MiAxNTQgNTYyQzE1NCA1NjIgMTU0IDI4MSAxNTQgMjgxQzE1NCAyODEgMjY1IDI4MSAyNjUgMjgxQzMxMSAyODEgMzQ5IDI5NiAzNzggMzI1QzQwOCAzNTQgNDIyIDM5MSA0MjIgNDM3WiIvPg0KICAgICAgICA8cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MDIgMCkiIGQ9Ik03MTMgMzI5QzcxMyAzMjkgNzEzIDMyOCA3MTMgMzI4QzcxMyAzMjggNjkzIDMyOCA2OTMgMzI4QzY5MyAzMjggNjk0IDMzMCA2OTQgMzMwQzY5NCAzOTMgNjgwIDQ1MCA2NTIgNTAwQzYyNSA1NDkgNTg2IDU4OCA1MzcgNjE2QzQ4OCA2NDMgNDMxIDY1NyAzNjggNjU3QzMwNSA2NTcgMjQ4IDY0MyAxOTkgNjE2QzE0OSA1ODggMTExIDU0OSA4NCA1MDBDNTcgNDUwIDQzIDM5MyA0MyAzMzBDNDMgMjY2IDU3IDIwOSA4NCAxNTlDMTExIDEwOSAxNDkgNzAgMTk5IDQyQzI0OCAxNSAzMDUgMSAzNjggMUM0MzEgMSA0ODggMTUgNTM3IDQyQzU4NiA3MCA2MjUgMTA5IDY1MiAxNTlDNjc1IDIwMCA2ODggMjQ2IDY5MiAyOTdDNjkyIDI5NyA2NjYgMjk3IDY2NiAyOTdDNjYzIDI0OSA2NTEgMjA2IDYzMCAxNjdDNjA1IDEyMCA1NjkgODMgNTI0IDU2QzQ3OSAzMCA0MjYgMTcgMzY4IDE3QzMxMCAxNyAyNTggMzAgMjEyIDU2QzE2NiA4MyAxMzEgMTIwIDEwNiAxNjdDODAgMjE0IDY4IDI2OCA2OCAzMjhDNjggMzg3IDgwIDQ0MSAxMDYgNDg4QzEzMSA1MzUgMTY3IDU3MiAyMTIgNTk4QzI1OCA2MjUgMzEwIDYzOCAzNjggNjM4QzQyNiA2MzggNDc4IDYyNSA1MjMgNTk4QzU2OSA1NzIgNjA1IDUzNSA2MzAgNDg4QzY1NiA0NDEgNjY5IDM4NyA2NjkgMzI4QzY2OSAzMjggNjA5IDMyOCA2MDkgMzI4QzYwOSAzMjggNjA5IDMzMCA2MDkgMzMwQzYwOSAzNzYgNTk5IDQxOSA1NzggNDU3QzU1OCA0OTQgNTI5IDUyNCA0OTMgNTQ2QzQ1NiA1NjcgNDE1IDU3OCAzNjggNTc4QzMyMiA1NzggMjgwIDU2NyAyNDQgNTQ2QzIwNyA1MjQgMTc4IDQ5NCAxNTggNDU3QzEzOCA0MTkgMTI3IDM3NiAxMjcgMzMwQzEyNyAyODMgMTM4IDI0MCAxNTggMjAzQzE3OCAxNjUgMjA3IDEzNSAyNDQgMTEzQzI4MCA5MSAzMjIgODAgMzY4IDgwQzQxNCA4MCA0NTYgOTEgNDkyIDExM0M1MjkgMTM1IDU1OCAxNjUgNTc4IDIwM0M1OTYgMjM1IDYwNiAyNzIgNjA4IDMxMkM2MDggMzEyIDYyOCAzMTIgNjI4IDMxMkM2MjUgMjY5IDYxNSAyMjkgNTk1IDE5M0M1NzMgMTUyIDU0MiAxMjAgNTAyIDk2QzQ2MyA3MiA0MTggNjAgMzY4IDYwQzMxOSA2MCAyNzQgNzIgMjM0IDk2QzE5NCAxMjAgMTYzIDE1MiAxNDEgMTkzQzExOSAyMzQgMTA4IDI4MCAxMDggMzMwQzEwOCAzNzkgMTE5IDQyNSAxNDEgNDY2QzE2MyA1MDcgMTk0IDUzOSAyMzMgNTYzQzI3MyA1ODYgMzE4IDU5OCAzNjggNTk4QzQxOCA1OTggNDYzIDU4NiA1MDMgNTYzQzU0MiA1MzkgNTczIDUwNyA1OTUgNDY2QzYxNSA0MjkgNjI2IDM4OCA2MjggMzQ0QzYyOCAzNDQgNjQ4IDM0NCA2NDggMzQ0QzY0NiAzOTQgNjM0IDQzOSA2MTMgNDc5QzU4OSA1MjIgNTU2IDU1NyA1MTQgNTgxQzQ3MSA2MDYgNDIyIDYxOCAzNjggNjE4QzMxMyA2MTggMjY0IDYwNiAyMjIgNTgxQzE3OSA1NTcgMTQ2IDUyMiAxMjMgNDc5Qzk5IDQzNSA4NyAzODQgODcgMzI4Qzg3IDI3MiA5OSAyMjEgMTIzIDE3N0MxNDYgMTMzIDE3OSA5OCAyMjIgNzNDMjY0IDQ5IDMxMyAzNiAzNjggMzZDNDIzIDM2IDQ3MiA0OSA1MTQgNzNDNTU2IDk4IDU4OSAxMzMgNjEzIDE3N0M2MzQgMjE1IDY0NSAyNTkgNjQ4IDMwN0M2NDggMzA3IDY0OCAzMTMgNjQ4IDMxM0M2NDggMzEzIDcxMiAzMTMgNzEyIDMxM0M3MTAgMjUzIDY5NiAxOTggNjY5IDE1MEM2NDAgOTcgNTk5IDU1IDU0NyAyNUM0OTUgLTQgNDM1IC0xOSAzNjggLTE5QzMwMSAtMTkgMjQxIC00IDE4OSAyNUMxMzYgNTUgOTUgOTcgNjYgMTUwQzM4IDIwMiAyMyAyNjMgMjMgMzMwQzIzIDM5NiAzOCA0NTcgNjYgNTA5Qzk1IDU2MiAxMzYgNjAzIDE4OSA2MzNDMjQxIDY2MiAzMDEgNjc3IDM2OCA2NzdDNDM0IDY3NyA0OTQgNjYyIDU0NiA2MzNDNTk5IDYwMyA2NDAgNTYyIDY2OSA1MDlDNjk4IDQ1NyA3MTMgMzk2IDcxMyAzMjlaIi8+DQogICAgICAgIDxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyMzkgMCkiIGQ9Ik01ODIgMTlDNTgyIDE5IDU4MiA2NjAgNTgyIDY2MEM1ODIgNjYwIDYwMiA2NjAgNjAyIDY2MEM2MDIgNjYwIDYwMiAwIDYwMiAwQzYwMiAwIDUyMSAwIDUyMSAwQzUyMSAwIDE3OCA0NDIgMTc4IDQ0MkMxNzggNDQyIDE3OCA0NzQgMTc4IDQ3NEMxNzggNDc0IDUzMSAxOSA1MzEgMTlDNTMxIDE5IDU4MiAxOSA1ODIgMTlaTTQ5NSA2NjBDNDk1IDY2MCA1NjEgNjYwIDU2MSA2NjBDNTYxIDY2MCA1NjEgMzkgNTYxIDM5QzU2MSAzOSA1NDAgMzkgNTQwIDM5QzU0MCAzOSAxNTcgNTI1IDE1NyA1MjVDMTU3IDUyNSAxNTcgMCAxNTcgMEMxNTcgMCAxMzcgMCAxMzcgMEMxMzcgMCAxMzcgNTgxIDEzNyA1ODFDMTM3IDU4MSA1NDEgNzAgNTQxIDcwQzU0MSA3MCA1NDEgNjQxIDU0MSA2NDFDNTQxIDY0MSA1MTUgNjQxIDUxNSA2NDFDNTE1IDY0MSA1MTUgMTMwIDUxNSAxMzBDNTE1IDEzMCAxMTUgNjQxIDExNSA2NDFDMTE1IDY0MSAxMTAgNjQxIDExMCA2NDFDMTEwIDYzNiAxMTAgMCAxMTAgMEMxMTAgMCA1MCAwIDUwIDBDNTAgMCA1MCA2NjAgNTAgNjYwQzUwIDY2MCA3MCA2NjAgNzAgNjYwQzcwIDY2MCA3MCAxOSA3MCAxOUM3MCAxOSA5MiAxOSA5MiAxOUM5NiA3MCA5MSA2NjAgOTEgNjYwQzkxIDY2MCAxMjQgNjYwIDEyNCA2NjBDMTI0IDY2MCA0OTUgMTg2IDQ5NSAxODZDNDk1IDE4NiA0OTUgNjYwIDQ5NSA2NjBaIi8+DQogICAgICAgIDxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE4OTEgMCkiIGQ9Ik00OTggMjk1QzQ5OCAyOTUgMzUwIDI5NSAzNTAgMjk1QzM1MCAyOTUgMzUwIDM1MSAzNTAgMzUxQzM1MCAzNTEgNTU5IDM1MSA1NTkgMzUxQzU1OSAzNTEgNTU5IDEwOSA1NTkgMTA5QzU1OSA5MyA1NTMgODEgNTQzIDcyQzQ4NSAyNCA0MTcgMCAzNDEgMEMyODIgMCAyMjggMTUgMTc5IDQ0QzEzMSA3MyA5MiAxMTMgNjQgMTYzQzM2IDIxNCAyMiAyNzAgMjIgMzMxQzIyIDM5MSAzNiA0NDYgNjQgNDk2QzkyIDU0NyAxMzEgNTg3IDE3OSA2MTZDMjI4IDY0NSAyODIgNjYwIDM0MSA2NjBDMzgyIDY2MCA0MTggNjU1IDQ0OSA2NDRDNDc5IDYzMyA1MzkgNTkxIDU0MSA1OTBDNTQxIDU5MCA1NTAgNTg0IDU1MCA1ODRDNTUwIDU4NCA1MzggNTcwIDUzOCA1NzBDNTM4IDU3MCA1MDYgNTkxIDQ5NSA1OThDNDk1IDU5OCA0OTQgNTk4IDQ5NCA1OThDNDc3IDYwOSA0NTYgNjIxIDQ0MyA2MjZDNDE0IDYzNyAzODAgNjQyIDM0MCA2NDJDMjg1IDY0MiAyMzQgNjI4IDE4OSA2MDBDMTQzIDU3MyAxMDcgNTM1IDgwIDQ4N0M1NCA0NDAgNDEgMzg3IDQxIDMzMUM0MSAyNzMgNTQgMjIwIDgwIDE3MkMxMDcgMTI1IDE0MyA4NyAxODkgNjBDMjM0IDMyIDI4NSAxOSAzNDEgMTlDNDEzIDE5IDQ3NyA0MSA1MzEgODZDNTM3IDkxIDU0MCA5OSA1NDAgMTA5QzU0MCAxMDkgNTQwIDMzMiA1NDAgMzMyQzU0MCAzMzIgMzY4IDMzMiAzNjggMzMyQzM2OCAzMzIgMzY4IDMxNCAzNjggMzE0QzM2OCAzMTQgNTE3IDMxNCA1MTcgMzE0QzUxNyAzMTQgNTE3IDEwNiA1MTcgMTA2QzUxNyAxMDYgNTE0IDEwMyA1MTQgMTAzQzQ3MiA1OCA0MTEgMzUgMzQ2IDM1QzMwNCAzNSAyNjEgNDUgMjIwIDY1QzEwNCAxMjIgNDcgMjM5IDY5IDM3N0M5NiA1NDkgMjA1IDU5OSAyNjYgNjE1QzQxNyA2NTQgNTIzIDU1MiA1MjMgNTUyQzUyMyA1NTIgNDg3IDUxMCA0ODcgNTEwQzQ4NyA1MTAgNDgwIDUxNSA0ODAgNTE1QzQ4MCA1MTUgNDA3IDU2NSAzNDEgNTY2QzMwMSA1NjcgMjY0IDU1NiAyMzEgNTM1QzE5NyA1MTQgMTcwIDQ4NSAxNTAgNDQ5QzEzMSA0MTMgMTIxIDM3MyAxMjEgMzMwQzEyMSAyODcgMTMxIDI0NyAxNTAgMjEyQzE3MCAxNzYgMTk3IDE0NyAyMzEgMTI2QzI5OCA4MyAzODUgODQgNDYwIDEzMEM0NjAgMTMwIDQ2MCAyNTkgNDYwIDI1OUM0NjAgMjU5IDM1MCAyNTkgMzUwIDI1OUMzNTAgMjU5IDM1MCAyNzggMzUwIDI3OEMzNTAgMjc4IDQ3OSAyNzcgNDc5IDI3N0M0NzkgMjc3IDQ3OSAxMjAgNDc5IDEyMEM0NzkgMTIwIDQ3NSAxMTggNDc1IDExOEM0MzIgOTAgMzg3IDc2IDM0MSA3NkMyOTcgNzYgMjU3IDg4IDIyMSAxMTBDMTg0IDEzMyAxNTUgMTY0IDEzNCAyMDNDMTEzIDI0MSAxMDIgMjg0IDEwMiAzMzFDMTAyIDM3NiAxMTMgNDE5IDEzNCA0NThDMTU1IDQ5NyAxODQgNTI4IDIyMSA1NTFDMjU3IDU3MyAyOTcgNTg0IDM0MCA1ODVDNDAxIDU4NiA0NzEgNTQ1IDQ4NCA1MzVDNDg0IDUzNSA0OTUgNTQ4IDQ5NSA1NDhDNDUyIDU4NyAzNTcgNjE4IDI3MSA1OTdDMjAxIDU4MCAxMTIgNTI3IDg3IDM3NEM2NyAyNDQgMTIwIDEzNSAyMjggODJDMzI0IDM1IDQzNCA0OCA0OTggMTEzQzQ5OCAxMTMgNDk4IDI5NSA0OTggMjk1WiIvPg0KICAgIDwvZz4NCiAgICA8L2c+DQogICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMi40Mzk5MDcsMCwwLDIuNDM5OTA3LDYuNjc5NTg1LDE4Ni41NjQwMDYpIj4NCiAgICAgICAgPHBhdGggZD0iTTMxMi40MDMsMjMuNDM5QzMxMS43MjQsMjMuODgxIDMxMS42MjQsMjMuNTUzIDMxMC45ODMsMjMuOTcxQzMwOS40MjYsMjQuOTg3IDMxMS42MDcsMjQuNTc3IDMxMi44OTIsMjUuODIzQzMwNS45MzEsMjkuODQgMzA2LjE4MywzMC4xMTEgMjk5LjI3MywzNC4xODhDMjkyLjM3NSwzNy40NzQgMjkyLjQ1MywzNy40NjcgMjg2LjM5Niw0Mi4xOTZDMjg2LjA1MSw0Mi4zNzYgMjczLjc4Miw0OC43OTEgMjgzLjQ1MSw0Ni4wNzhDMjk0LjE4Niw0My4wNjUgMzAxLjQ4Niw0Ny44NjEgMzAzLjI2Niw0NS4zMDJDMzA1LjA5LDQyLjY3OSAzMDIuMTg1LDQzLjk0NiAyOTUuMzQsNDMuNTQ3TDI5NC45MDMsNDIuNzE5QzI5OC4xMzQsNDEuMDc3IDMxMy4yODUsMzkuNTYgMzE0LjM1OSw0MC42MjFDMzE1LjYxNSw0MS44NiAzMTYuNDIxLDQyLjY1NiAzMzYuNDE4LDQwLjgyOEMzMzYuNjM4LDQxLjA4MyAzMzYuODU5LDQxLjMzOSAzMzcuMDgsNDEuNTk0QzMzNS43Miw0NC4wMjQgMzMwLjQ0OSw0Mi43MDkgMzMxLjU0OCw0NC40NTFDMzMxLjc4Nyw0NC44MyAzODEuOTE2LDUwLjI3NyAzNDguNDksNDkuMDkxQzMwOS4zMjMsNDcuNzAxIDMwOS43NDUsNTMuNTAyIDMwNi40NTUsNTIuNzQ1QzMwMi4xNzcsNTEuNzYgMzAyLjA1OSw1MS4yMjIgMjc1LjQ1OSw1NS4yMzZDMjY1LjUyMyw1Ni43MzUgMjY1LjMzMyw1NC42MjQgMjU1LjU1Nyw1Ni44NzVDMjUwLjc1Nyw1Ny45ODEgMjUzLjU3Miw1NC45NiAyNTMuNzU2LDU0Ljg0NEMyNTcuMTg1LDUyLjY5MiAyNTcuMTUyLDUyLjcxIDI1OS41NTQsNDkuNTRDMjYyLjA4Niw0Ni4xOTggMjY2LjM3OSw0Ny4xNTMgMjc5LjEzOSwzNy4wNDdDMjkwLjEyMSwyOC4zNDkgMjkwLjM4OSwyOC44NDYgMzAyLjAwMywyMS4wMThDMzA4LjYxMiwxNi41NjMgMjc3LjMxMSwyMy4zNzUgMjc2LjQ3NSwyMi41MjlDMjcyLjA0LDE4LjAzNiAyNzUuMTY5LDE3LjIyNCAyNzkuOTEsMTIuOTk3QzI4MS44NjMsMTEuMjU1IDI4Mi4yMjUsMTEuOTgyIDMyNS41NDEsNS43NjdDMzUyLjIyMywxLjkzOSAzNTMuNzU5LDAuMjI1IDM1My43NDgsMi40OTdDMzUzLjczLDYuMjQ1IDM0OC4xODEsMC4zNTggMzQwLjQ3NSwxMC40ODFDMzM4LjcxNCwxMi43OTMgMzMzLjc3NSwxMS40MyAzMjMuNzg5LDE4Ljg3NEMzMTguODA0LDIyLjU5MiAzMTcuOTY0LDIwLjY2NyAzMTIuNDAzLDIzLjQzOVoiIHN0eWxlPSJmaWxsOndoaXRlOyIvPg0KICAgICAgICA8cGF0aCBkPSJNMTMxLjQ2NCwxMC40MUMxMzQuMDk4LDkuNzg0IDEzNC42MTEsOS44NTcgMTM5LjA0OCwxNS44NTJDMTQyLjExMiwxOS45OTIgMTQxLjQ5MiwyMC44NzQgMTM4LjI2OCwyMy4yMzZDMTM3LjM3NywyMy42OTYgMTM2LjQ4NywyNC4xNTYgMTM1LjU5NywyNC42MTZDMTMzLjM0NSwyNi4xNjggMTMzLjQ1MiwyNi4yMDIgMTMzLjI1OSwyNi4zM0MxMzEuNTcxLDI4LjQ2OCAxMzMuMjA0LDI4LjQzMSAxMzQuNjc4LDI5LjcyNkMxMjUuNjQsMzYuMTk5IDEwNy42MzUsMzYuNzYyIDEwNy44MDMsMzkuNDM3QzEwNy44MzMsMzkuOSAxMDguMDM4LDM5Ljc4OSAxMjcuNTIzLDQ3LjQ3M0MxMjcuMzA2LDQ3Ljk4MiAxMjcuMDg5LDQ4LjQ5MSAxMjYuODcyLDQ5QzExMy45ODIsNDguMyAxMTMuNDI0LDQ4LjQzMiAxMTMuNSw0OS41QzExMy42OTYsNTIuMjM3IDEyMy4wNjMsNDkuNzQzIDEzMC42MDYsNTMuMjU4QzEzMC44Myw1My4zNjIgMTQ3LjY3OCw2My4zNjEgMTQ3LjY5Miw2My40MzlDMTQ3LjkzNSw2NC44MyAxNDYuNzE1LDY0LjgxNCAxMzAuNDg0LDU5LjU0NkMxMjEuMTA2LDU2LjUwMiAxMjEuMTQ0LDU2LjYyOSAxMTEuNjM0LDU0LjAzMkMxMDYuNzcxLDUyLjcwNCAxMDcuODU1LDUwLjYwNSA5Mi41ODcsNDMuMzFDODcuNTA3LDQwLjg4MiA4My45MzcsNTYuNjI5IDgxLjQyNSw1Ni4xMTVDODAuNzYzLDU1Ljk4IDgwLjE2OCw1NS41NjYgNzkuNDk3LDU1LjQ4OEM3Ny4yNzcsNTUuMjMxIDc0LjQxLDY1LjgxNCA3My41LDY1Ljg0QzcyLjQ0Nyw2NS44NjkgNzIuOTU4LDY1LjI1OCA3My4xNzQsNTkuNTFDNzMuMjY1LDU3LjA3NyA3MS4zMyw1Ny4wNDEgNzIuOTYyLDUzLjcyOEM3OC4xMzYsNDMuMjIxIDg0LjI2NiwzMC43OTUgODkuOTMyLDI3Ljk0MUM5Ny43NzIsMjMuOTkzIDg3LjE4NiwyNi43NDIgODUuNzIxLDI1LjI4OUM4My4yNTksMjIuODQ3IDgyLjg1MywyMy42NzQgNzkuNDQ1LDIzLjk2N0M2Ny44NjYsMjQuOTYxIDgxLjUxOSwyMC44NzYgODMuNTkxLDE5LjY1NkM4OC4xMjgsMTYuOTg0IDg4LjMwNiwxNy41NSA5My41MzcsMTYuNzMzQzEyNi4wNDIsMTEuNjU2IDEyNy4wMjQsMTQuNDUxIDEzMS40NjQsMTAuNDFaTTExNy41MzgsMjEuOTY1QzEyMy4wNzIsMjEuMzE5IDEyMy4xMzksMjEuMTg5IDEyMy40OTUsMjEuNTA4QzEyNy44MjIsMjUuMzkgOTYuNzU0LDMyLjAzOSA5Ni4zODgsMzEuNTk3Qzk1Ljc4NCwzMC44NjggOTcuNzY4LDI4LjAyNyA5OC4xMTMsMjcuMzMyQzk5LjgzMiwyMy44NTkgMTAwLjY1MiwyNC4yOTMgMTE3LjUzOCwyMS45NjVaIiBzdHlsZT0iZmlsbDp3aGl0ZTsiLz4NCiAgICAgICAgPHBhdGggZD0iTTIwMS42OTQsMzMuNjc1QzIwNi4yNzgsMjcuMDg0IDIwOS4wNzksMjUuMjMzIDIwOS41NywyMS41MTJDMjA5Ljc0MiwyMC4yMDMgMjEyLjM3OSwxNy41NjIgMjEyLjE5NiwxNi40NzFDMjExLjgxMywxNC4xODcgMjEwLjgzNCwxMy4zNDggMjEyLjQ3OSwxMy4zMjRDMjEzLjY4LDEzLjMwNyAyMTUuNDUzLDE3Ljc0NiAyMjMuNjQyLDEzLjg0NUMyMjguMjI4LDExLjY2IDIyNC40NDcsMTYuMTg2IDIyNS4zMDEsMTguNTg1QzIyNS41NjQsMTkuMzI0IDIzNS4zNjksMzQuOTQ2IDIzNS43MjgsMzUuMjI2QzIzNy42OTksMzYuNzY3IDI0My42OTksMjMuMTc4IDI0My4zODYsMjIuNTY0QzI0My4zNywyMi41MzEgMjQxLjIwMywyMS40ODYgMjQxLjcxOCwyMC41ODFDMjQzLjM1MSwxNy43MDUgMjQzLjI5MiwxNy40NjUgMjQ2LjUzMywxNi42MzlDMjQ4LjA1MSwxNi4yNTIgMjQ4Ljk3MSwxMi4xMDYgMjUwLjYwNCwxMS45MDJDMjUyLjgzNSwxMS42MjUgMjUzLjAxNiwxMi4zMjcgMjYxLjYyMiw4LjgxN0MyNzEuMjg5LDQuODc0IDI2MS45MjksMTIuNjM0IDI1NS4xMDEsMjQuMjYyQzIzOS45NTQsNTAuMDU3IDI0MS40ODcsNTAuODQ2IDI0MS43MjMsNTEuNDQ2QzI0MS44NCw1MS43NDEgMjQzLjc2NSw1Ni42MyAyNDEuNTMxLDU1LjQxNUMyMzkuODUsNTQuNTAxIDIzOS41NTksNTMuODM0IDIzOC4yNTksNTUuMjc5QzIzNi4wOTMsNTcuNjg1IDIzNC40MTQsNDkuMzMxIDIzMC40OTYsNDguOTczQzIyNi4wNDcsNDguNTY3IDIyMS41MDUsMzEuNTU0IDIxNi43MTUsMzQuODM2QzIwNS4yMDgsNDIuNzIgMjA4Ljg1Niw0Ny45NDQgMjAzLjU1NSw0OS42OTZDMjAxLjEwNSw1MC41MDYgMjAxLjI0NSw1MC42MTYgMTk5LjMzMiw1Mi4yOTlDMTk3LjYyMSw1My44MDUgMTk3LjMsNTAuODMgMTkzLjY0Miw1MS45NzhDMTg3LjE3NSw1NC4wMDcgMTgzLjA3NSw1Ni42NTYgMTgyLjUwNyw1NS40OTRDMTgxLjk0Myw1NC4zMzggMTgyLjgyNCw1NC40NjIgMTkwLjI5OSw0OS4yOTRDMTk0LjIzOSw0Ny40OTEgMTkzLjA1Niw0Ni4yNjcgMjAxLjY5NCwzMy42NzVaIiBzdHlsZT0iZmlsbDp3aGl0ZTsiLz4NCiAgICAgICAgPHBhdGggZD0iTTE5NC41NDQsMzYuMjEzQzE5NC4zOCwzOC42MjYgMTkzLjU0NiwzOC4xNTIgMTkxLjc4MiwzOS43OEMxODAuODg1LDQ5LjgzNCAxNzQuODI4LDQyLjMyNyAxNjkuNzQyLDQ2Ljc4NUMxNjYuNjQ1LDQ5LjQ5OSAxNjYuNCw0OS4wODIgMTYxLjUzLDQ5Ljg5NUMxNTkuODYzLDQ5LjQ2MSAxNTguMTk3LDQ5LjAyNyAxNTYuNTMxLDQ4LjU5M0wxNTUuOTk1LDQ3LjAwOUMxNTIuMzg3LDQ1LjA5NyAxNTIuMzE1LDQ2LjY0OSAxNDcuNDAyLDQ4LjIyNEMxNDAuODA0LDQ5LjcxNSAxMzEuNTEyLDUyLjE1OCAxMzQuOTY3LDQ2LjgxM0MxNDQuOTQ3LDMxLjM2OSAxNTEuMzg4LDExLjYxNyAxNTkuNSwxMS41MUMxNzcuNTM4LDExLjI3MyAxNzguMDQ2LDEwLjAzMyAxODEuMzcyLDExLjY4MUMxODQuNjc1LDEzLjMxOSAxOTcuNDk2LDkuOTIxIDE5Ny40ODMsMTEuNTA0QzE5Ny40NTcsMTQuOTYxIDE1OC42NzQsMTkuNzE2IDE2MC44MTksMjMuMzUyQzE2Mi4yNTcsMjUuNzg3IDE2Ni44MTksMjEuNzczIDE3My40NDYsMjQuNjI0QzE3NS4wOTQsMjUuMzMzIDE5Mi4wMjIsMjEuMDcgMTg0LjkxOCwyNC43M0MxNzguMTUzLDI4LjIxNSAxNTAuMTYzLDM0LjczMiAxNTIuOTc2LDM4LjA5MkMxNTQuMjg0LDM5LjY1MyAxNzUuNDcsMzQuNjk2IDE3Ny44NzYsMzcuMTZDMTc5Ljg2NSwzOS4xOTUgMTkzLjE3MSwzNi40MTcgMTk0LjU0NCwzNi4yMTNaIiBzdHlsZT0iZmlsbDp3aGl0ZTsiLz4NCiAgICAgICAgPHBhdGggZD0iTTcyLjQ5OCwxMC43OEM4MC43Miw5LjY2NyA4MC43NTEsMTAuMzM1IDg1LjQ4OSw5LjM4NkM4OS40MDQsOC42MDMgOTQuMDAyLDcuMzkzIDk1LjQ1MSw3LjYzNEMxMDAuNTQ5LDguNDgzIDg4Ljg3NiwxMC42NDUgODYuOTY2LDExLjg3NUM3Ny40MDcsMTguMDMyIDcwLjk2MywxNi45MjcgNTYuNDI1LDIxLjI2NkMzMS4zNTUsMjguNzUgMzAuMjQ1LDI5LjgxNCAzMS4zNCwzMS42OUMzMS41NTMsMzIuMDU1IDQ3LjYzNywyOC43MDQgNDkuNTc1LDI5LjI3M0M1Ny4wNjYsMzEuNDczIDU3LjI0NCwyOC41NjkgNjMuMzkzLDI4LjczN0M2OC42MTksMjguODggNjIuNDAxLDMwLjExMyA1NC42MzMsMzIuODQ1QzMxLjE0OCw0MS4xMDMgMjYuNzcxLDQxLjk2OSAyNS4zNTQsNDQuNDA5QzIxLjIwNiw1MS41NSAxOC4xOTUsNDguNzMxIDEzLjU5LDU1LjU1OEMxMS43MjUsNTguMzIyIDEwLjU1NCw1Ni44ODIgOC4zOTMsNTkuNDA0Qy03LjY5MSw3OC4xNjggOS44NjMsNTIuNzA4IDIyLjM0MSwzMS40MDlDMjYuMDE5LDI1LjEzMSAxOS4xNTcsMjYuNzE4IDE4LjQ0NSwyNi42N0MxMi4wMiwyNi4yMzQgMjIuNzM4LDIzLjI3OSAyNC4zMzgsMjIuMjM5QzI5LjY2NCwxOC43NzMgMjkuNDAxLDE4LjI0NSAzNS42MjUsMTYuOTI0QzM5LjAyOCwxNi4yMDIgMzguNDU5LDE0LjY2MyA0OS41MzQsMTEuNjU1QzUzLjYwMSwxNC4zNSA1Ny4zNDksMTIuNDkyIDcyLjQ5OCwxMC43OFoiIHN0eWxlPSJmaWxsOndoaXRlOyIvPg0KICAgICAgICA8cGF0aCBkPSJNMzk3LjczNywxOC43NTFMMzk2LjUsMTcuMzY2QzM5Ni4xNjMsMTcuNDc1IDM5NS45NDEsMTYuNjg2IDM5NS42MDMsMTYuNzk0QzM5NS4xNSwxNi45NCAzODYuMjksMjUuMzIxIDM4Ny4wMTQsMjYuNUMzODcuNDAyLDI3LjEzMSAzODguNDM4LDI3LjE1NSAzODguODI1LDI3Ljc4NkMzODguMDc2LDI4LjUzNiAzODIuNzk5LDMzLjI5NCAzNzguMTIyLDQwLjI1QzM3NC40NTgsNDUuNjk4IDM3My4wMjksNDQuMjk3IDM3MC43ODEsNDcuNjg5QzM2MC41MDgsNjMuMTg3IDM2NC4wODEsNjUuNjc5IDM2Mi40OTUsNjUuNjlDMzYwLjAyMyw2NS43MDYgMzYzLjkwMiw1OS4zNTMgMzYwLjY3Myw1NC4zODdDMzU4LjY1Nyw1MS4yODggMzcxLjIxMywzMi45NDUgMzcxLjEzMiwzMi42NjRDMzcwLjY4MiwzMS4xMDUgMzYzLjAyNSwzNy45MyAzNjYuNDAzLDMyLjQ2NUMzNzAuNDg2LDI1Ljg2IDM1My4wMSwxMC44NTUgMzU5LjUwNCwxMC41NkMzNjcuNjkzLDEwLjE4NyAzNjcuODI5LDguMjQ4IDM2OS40MzQsNy4zNjJDMzcyLjEzMSw1Ljg3NCAzNzUuNTk4LDE3LjUwNiAzNzcuOTI1LDIxLjA4MUMzODAuNDQsMjQuOTQ1IDM4My4yODksOC45MTMgNDAwLjYwNyw4LjA1OEM0MDIuNDksNy45NjUgNDAyLjY4Miw0LjQ2NSA0MDQuNDk4LDQuNTE2QzQwOS41OTgsNC42NiAzOTkuMDI4LDEyLjA0NSAzOTkuMzUxLDE0LjUyNUMzOTkuNjczLDE2Ljk5MSAzOTkuMzExLDE2LjkxOSAzOTcuNzM3LDE4Ljc1MVoiIHN0eWxlPSJmaWxsOndoaXRlOyIvPg0KICAgICAgICA8cGF0aCBkPSJNNzIuNDk4LDEwLjc4QzU3LjM0OSwxMi40OTIgNTMuNjAxLDE0LjM1IDQ5LjUzNCwxMS42NTVDNTUuNDkyLDguNjQgNzAuNDgsOC41NDggNzEuNSw5LjA3M0M3Mi4wODYsOS4zNzUgNzEuOTEyLDEwLjQ3OCA3Mi40OTgsMTAuNzhaIiBzdHlsZT0iZmlsbDp3aGl0ZTsiLz4NCiAgICAgICAgPHBhdGggZD0iTTM5Ny43MzcsMTguNzUxQzM5My4zNCwyMy4zMjggMzkzLjQ3MSwyMy4zNDcgMzg4LjgyNSwyNy43ODZDMzg4LjQzOCwyNy4xNTUgMzg3LjQwMiwyNy4xMzEgMzg3LjAxNCwyNi41QzM4Ni4yOSwyNS4zMjEgMzk1LjE1LDE2Ljk0IDM5NS42MDMsMTYuNzk0QzM5NS45NDEsMTYuNjg2IDM5Ni4xNjMsMTcuNDc1IDM5Ni41LDE3LjM2NkwzOTcuNzM3LDE4Ljc1MVoiIHN0eWxlPSJmaWxsOndoaXRlOyIvPg0KICAgICAgICA8cGF0aCBkPSJNMjAxLjY5NCwzMy42NzVDMTkzLjA1Niw0Ni4yNjcgMTk0LjIzOSw0Ny40OTEgMTkwLjI5OSw0OS4yOTRDMTkwLjExMiw0Mi42NTMgMTk0Ljk3Myw0Mi44ODQgMTk3LjU2MSwzNi41OTRDMTk4LjAxMSwzNS45NzMgMTk4LjE2MiwzNi4yNDYgMTk4LjYxOSwzNS42MTZDMTk4Ljc3NiwzNS40IDE5OC43NTgsMzUuNDExIDIwMC41LDMyLjg0OEwyMDEuNjk0LDMzLjY3NVoiIHN0eWxlPSJmaWxsOndoaXRlOyIvPg0KICAgICAgICA8cGF0aCBkPSJNMjk5LjI3MywzNC4xODhDMjk5LjA0MSwzNC43NDQgMjk5LjczMiwzNS40MjQgMjk5LjUsMzUuOTc5QzI5OS4zMzYsMzYuMzcxIDI5OS4xOCwzNi4xOTggMjk1LjE1NSwzOS4wMjhDMjkxLjAzOSw0MS45MjQgMjkxLjIyMSw0My4zNTcgMjg2LjM5Niw0Mi4xOTZDMjkyLjQ1MywzNy40NjcgMjkyLjM3NSwzNy40NzQgMjk5LjI3MywzNC4xODhaIiBzdHlsZT0iZmlsbDp3aGl0ZTsiLz4NCiAgICAgICAgPHBhdGggZD0iTTE1NS45OTUsNDcuMDA5TDE1Ni41MzEsNDguNTkzQzE1Mi45NjUsNDguODE1IDE1My4wMjQsNDguODQyIDE0OS40OTksNDkuNTcyQzE0OC41MzEsNDkuNzczIDE0OC40ODIsNDkuNzQyIDE0OC40MDgsNDkuNjk0QzE0Ny42MjIsNDkuMTg5IDE0OC4yNTQsNDguNzcyIDE0Ny40MDIsNDguMjI0QzE1Mi4zMTUsNDYuNjQ5IDE1Mi4zODcsNDUuMDk3IDE1NS45OTUsNDcuMDA5WiIgc3R5bGU9ImZpbGw6d2hpdGU7Ii8+DQogICAgICAgIDxwYXRoIGQ9Ik0xMzcuNDkxLDI1LjUyTDEzOC42MjMsMjUuNDA2QzEzOC41MTksMjYuMTgxIDEzOS40OTMsMjYuNzQ3IDEzNy4yNTEsMjguMTJDMTM1LjE1MSwyOS40MDYgMTM1LjIxNywyOS4zNDMgMTM0LjY3OCwyOS43MjZDMTMzLjIwNCwyOC40MzEgMTMxLjU3MSwyOC40NjggMTMzLjI1OSwyNi4zM0MxMzQuMjIzLDI2LjI5NiAxMzMuNjE3LDI3LjQgMTM0LjUwOCwyNy4zNjlDMTM0Ljc4OCwyNy4zNiAxMzQuNzI2LDI3LjIzNCAxMzcuNDkxLDI1LjUyWiIgc3R5bGU9ImZpbGw6d2hpdGU7Ii8+DQogICAgICAgIDxwYXRoIGQ9Ik0xMzguMjY4LDIzLjIzNkMxMzguMzg2LDIzLjk2IDEzOC41MDQsMjQuNjgzIDEzOC42MjMsMjUuNDA2TDEzNy40OTEsMjUuNTJDMTM2Ljg2LDI1LjIxOSAxMzYuMjI4LDI0LjkxNyAxMzUuNTk3LDI0LjYxNkMxMzYuNDg3LDI0LjE1NiAxMzcuMzc3LDIzLjY5NiAxMzguMjY4LDIzLjIzNloiIHN0eWxlPSJmaWxsOndoaXRlOyIvPg0KICAgICAgICA8cGF0aCBkPSJNMTM1LjU5NywyNC42MTZDMTM2LjIyOCwyNC45MTcgMTM2Ljg2LDI1LjIxOSAxMzcuNDkxLDI1LjUyQzEzNC43MjYsMjcuMjM0IDEzNC43ODgsMjcuMzYgMTM0LjUwOCwyNy4zNjlDMTMzLjYxNywyNy40IDEzNC4yMjMsMjYuMjk2IDEzMy4yNTksMjYuMzNDMTMzLjQ1MiwyNi4yMDIgMTMzLjM0NSwyNi4xNjggMTM1LjU5NywyNC42MTZaIiBzdHlsZT0iZmlsbDp3aGl0ZTsiLz4NCiAgICAgICAgPHBhdGggZD0iTTMxMi40MDMsMjMuNDM5QzMxMi42NywyMy45NDkgMzEzLjQ2NywyNC4wMjkgMzEzLjczNCwyNC41MzlDMzEzLjc5MSwyNC42NDggMzEzLjY3MiwyNC42MzQgMzEyLjg5MiwyNS44MjNDMzExLjYwNywyNC41NzcgMzA5LjQyNiwyNC45ODcgMzEwLjk4MywyMy45NzFDMzExLjYyNCwyMy41NTMgMzExLjcyNCwyMy44ODEgMzEyLjQwMywyMy40MzlaIiBzdHlsZT0iZmlsbDp3aGl0ZTsiLz4NCiAgICAgICAgPHBhdGggZD0iTTEyNy41MjMsNDcuNDczQzEyOS4xMDYsNDguMTc5IDEzMC43NjQsNDguMzAzIDEyOS4xNDMsNDkuMDUzQzEyOC4zNDgsNDkuNDIgMTI4LjM0NSw0OS4xODcgMTI2Ljg3Miw0OUMxMjcuMDg5LDQ4LjQ5MSAxMjcuMzA2LDQ3Ljk4MiAxMjcuNTIzLDQ3LjQ3M1oiIHN0eWxlPSJmaWxsOndoaXRlOyIvPg0KICAgICAgICA8cGF0aCBkPSJNMTYzLjM5MSw0Ni42NjlDMTY0LjA3Nyw0Ny4yMTcgMTY0Ljk3LDQ2Ljc3MSAxNjQuNDcsNDcuNTNDMTYzLjk0Myw0OC4zMjggMTYzLjU2Nyw0OC4wMjcgMTYzLjUsNDcuOTc0QzE2Mi44NzEsNDcuNDcxIDE2My45NzIsNDcuMTMzIDE2My4zOTEsNDYuNjY5WiIgc3R5bGU9ImZpbGw6d2hpdGU7Ii8+DQogICAgICAgIDxwYXRoIGQ9Ik0xNDYuNDc0LDUxLjY1N0MxNDYuMzQ5LDUxLjYxNCAxNDQuOTExLDUxLjEyNyAxNDQuOTExLDUxLjEyN0MxNDQuNDM3LDQ5LjkxOCAxNDUuMjYxLDUxLjI0NSAxNDYuNDc0LDUxLjY1N1oiIHN0eWxlPSJmaWxsOndoaXRlOyIvPg0KICAgIDwvZz4NCjwvc3ZnPg0K" alt="Pong Frenzy" width="1009" height="348"></h1>
-      <p class="lede">Two paddles, one team. Keep the ball alive, hit the bubbles and ride the bounces.</p>
-      <div class="players">
-        <div class="player" data-player="2"><b>Player 2</b><span data-hint="1"></span></div>
-        <div class="player" data-player="1"><b>Player 1</b><span data-hint="0"></span></div>
+      <p class="lede">Choose your match.</p>
+      <div class="mode-list">
+        <button class="mode-card" type="button" data-mode="coop" data-focus>
+          <span class="mode-title">Co-op</span>
+          <span class="mode-sub">Keep the rally alive together</span>
+        </button>
+        <button class="mode-card" type="button" data-mode="versus">
+          <span class="mode-title">Versus</span>
+          <span class="mode-sub">Best of 3 games</span>
+        </button>
       </div>
-      <button class="btn primary" type="button" data-action="play" data-focus>Play</button>
       <button class="btn" type="button" data-action="settings">Settings</button>
-      <p class="hint keys-only">Space start · P pause · R restart · F fullscreen · M mute</p>
     </div>
   </section>
 
@@ -596,12 +626,12 @@ button:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
 
   <section class="screen" data-screen="over" hidden>
     <div class="panel boxed" role="status">
-      <h2>Game over</h2>
+      <h2 id="over-title">Game over</h2>
       <p id="over-who"></p>
       <p class="final" id="over-score">0</p>
-      <p class="final-label">Bounces</p>
+      <p class="final-label" id="over-label">Bounces</p>
       <p class="newbest" id="over-newbest" hidden>New best!</p>
-      <p class="best"><span id="over-lives">Best score</span><b id="over-best">0</b></p>
+      <p class="best" id="over-best-row"><span id="over-lives">Best score</span><b id="over-best">0</b></p>
       <button class="btn primary" type="button" data-action="again" data-focus>Play again</button>
       <div class="btn-row">
         <button class="btn" type="button" data-action="settings">Settings</button>
@@ -655,6 +685,16 @@ CP.CONFIG = {
   },
 
   serve: { first: 1.15, again: 1.35 },
+
+  // Versus: best-of-three match. Each game is first to the points target, and the
+  // first player to win the required number of games takes the match.
+  versus: {
+    pointsToWin: 3,
+    gamesToWin: 2,
+    startSpeed: 500,
+    speedPerHit: 16,   // each rally hit speeds the ball up a little
+    maxSpeed: 1150
+  },
 
   bubble: {
     radius: 34,
@@ -1456,7 +1496,50 @@ CP.CONFIG = {
     });
   }
 
-  Object.assign(CP, { SHAPES, Obstacle, getRoundTopography });
+  /**
+   * A fresh random arrangement for a versus game. Uses a small set of curated,
+   * co-op-style layouts: a couple of shapes near the center line, never cluttered
+   * and never blocking the serve spot.
+   */
+  function getVersusTopography(fieldWidth, fieldHeight) {
+    const W = fieldWidth;
+    const H = fieldHeight;
+    const layouts = [
+      [
+        { shapeId: 'pill', x: W * 0.26, y: H * 0.5, angle: 0 },
+        { shapeId: 'pill', x: W * 0.74, y: H * 0.5, angle: 0 }
+      ],
+      [
+        { shapeId: 'diamond', x: W * 0.28, y: H * 0.5, angle: 0 },
+        { shapeId: 'diamond', x: W * 0.72, y: H * 0.5, angle: 0 }
+      ],
+      [
+        { shapeId: 'block', x: W * 0.28, y: H * 0.42, angle: 0 },
+        { shapeId: 'block', x: W * 0.72, y: H * 0.58, angle: 0 }
+      ],
+      [
+        { shapeId: 'hexagon', x: W * 0.5, y: H * 0.38, angle: 0 },
+        { shapeId: 'hexagon', x: W * 0.5, y: H * 0.62, angle: 0 }
+      ],
+      [
+        { shapeId: 'triangle', x: W * 0.3, y: H * 0.5, angle: -Math.PI / 2 },
+        { shapeId: 'triangle', x: W * 0.7, y: H * 0.5, angle: Math.PI / 2 }
+      ],
+      [
+        { shapeId: 'pill', x: W * 0.5, y: H * 0.35, angle: 0 },
+        { shapeId: 'block', x: W * 0.5, y: H * 0.65, angle: 0 }
+      ]
+    ];
+    const specs = layouts[Math.floor(Math.random() * layouts.length)];
+    return specs.map((spec, i) => {
+      const shape = getShapeById(spec.shapeId);
+      const obs = new Obstacle(shape, i, spec.x, spec.y, 0, true);
+      obs.angle = spec.angle;
+      return obs;
+    });
+  }
+
+  Object.assign(CP, { SHAPES, Obstacle, getRoundTopography, getVersusTopography });
 })(window.CP);
 
 /*
@@ -1646,11 +1729,13 @@ CP.CONFIG = {
       this.paddles = [new CP.Paddle(0), new CP.Paddle(1)];
       this.state = 'menu';
       this.paused = false;
+      this.mode = 'coop';
       this.reset();
     }
 
     reset() {
-      const lives = this.settings.get('lives');
+      const versus = this.mode === 'versus';
+      const lives = versus ? 0 : this.settings.get('lives');
       this.startLives = lives;
       this.round = 1;
       this.roundHits = 0;
@@ -1658,6 +1743,14 @@ CP.CONFIG = {
       this.pendingUpgrades = [null, null];
       this.paddles.forEach((p) => { p.reset(lives); p.place(this.height); });
       this.score = 0;
+      this.scores = [0, 0];
+      this.games = [0, 0];
+      this.gameNumber = 1;
+      this.pointsToWin = CP.CONFIG.versus.pointsToWin;
+      this.gamesToWin = CP.CONFIG.versus.gamesToWin;
+      this.roundWinner = null;
+      this.winner = null;
+      this.rallyHits = 0;
       this.bestAtStart = this.settings.getBest(lives);
       this.balls = [];
       this.bubbles = [];
@@ -1675,17 +1768,46 @@ CP.CONFIG = {
     }
 
     setupTopography(round) {
-      if (CP.getRoundTopography) {
-        this.obstacles = CP.getRoundTopography(round, CP.CONFIG.field.width, this.height);
-      } else {
+      if (this.mode === 'versus') {
+        this.obstacles = CP.getVersusTopography
+          ? CP.getVersusTopography(CP.CONFIG.field.width, this.height)
+          : [];
+      } else if (!CP.getRoundTopography) {
         this.obstacles = [];
+      } else {
+        this.obstacles = CP.getRoundTopography(round, CP.CONFIG.field.width, this.height);
       }
     }
 
-    start() {
+    /** Wipe the current rally's temporary state so a new point or game starts clean. */
+    clearRally() {
+      this.balls = [];
+      this.effects = [];
+      this.ghosts = [];
+      this.wild = false;
+      this.speedMul = 1;
+    }
+
+    /** Start the next game in a versus match with a fresh random shape layout. */
+    nextVersusGame() {
+      const loser = 1 - this.roundWinner;
+      this.gameNumber++;
+      this.scores = [0, 0];
+      this.roundWinner = null;
+      this.rallyHits = 0;
+      this.clearRally();
+      this.bubbles = [];
+      this.sideCooldown = [CP.CONFIG.bubble.firstDelay, CP.CONFIG.bubble.firstDelay + 1.4];
+      this.setupTopography(this.gameNumber);
+      this.events.emit('versusGame', { game: this.gameNumber, games: this.games.slice() });
+      this.serve(loser, CP.CONFIG.serve.first);
+    }
+
+    start(mode) {
+      if (mode) this.mode = mode;
       this.reset();
       this.paused = false;
-      this.events.emit('start', {});
+      this.events.emit('start', { mode: this.mode });
       this.serve(Math.random() < 0.5 ? 0 : 1, CP.CONFIG.serve.first);
     }
 
@@ -1713,6 +1835,12 @@ CP.CONFIG = {
 
     /** Ball speed in units per second, including field size and active effects. */
     ballSpeed() {
+      if (this.mode === 'versus') {
+        const cfg = CP.CONFIG.versus;
+        const base = Math.min(cfg.maxSpeed, cfg.startSpeed + (this.rallyHits || 0) * cfg.speedPerHit);
+        const sizeFactor = (this.height - 128) / (CP.CONFIG.field.minHeight - 128);
+        return base * sizeFactor;
+      }
       const cfg = CP.CONFIG.round || { hitsPerRound: 30, baseStartSpeed: 500, speedPerRound: 35, intraRoundRamp: 260, maxSpeed: 1200 };
       const progress = clamp(this.roundHits / this.hitsPerRound, 0, 1);
       // Base difficulty ticks up a bit each round, then ramps up throughout the round of 30 hits
@@ -1916,6 +2044,7 @@ CP.CONFIG = {
       const ball = new CP.Ball(CP.CONFIG.field.width / 2, this.height / 2);
       ball.setAngle(sign() * rand(0.18, 0.5), toward === 0 ? 1 : -1);
       this.balls = [ball];
+      this.rallyHits = 0;
       // Keep the serve spot clear.
       this.bubbles = this.bubbles.filter((b) => Math.hypot(b.x - ball.x, b.y - ball.y) > 150);
       this.fillBubbles();
@@ -1929,6 +2058,16 @@ CP.CONFIG = {
       paddle.hit();
       ball.rattle = 0;
       this.stagger(ball, this.paddles[1 - paddle.player]);
+
+      if (this.mode === 'versus') {
+        this.rallyHits++;
+        this.events.emit('bounce', {
+          paddle, ball, score: this.rallyHits, roundHits: 0, round: 1,
+          x: ball.x, y: paddle.y + paddle.ny * paddle.height / 2, wild: false, versus: true
+        });
+        return;
+      }
+
       this.score++;
       this.roundHits++;
       this.settings.setBest(this.startLives, this.score);
@@ -1942,6 +2081,7 @@ CP.CONFIG = {
     }
 
     completeRound() {
+      if (this.mode === 'versus') return;
       this.pendingUpgrades = [null, null];
       this.balls = [];
       this.ghosts = [];
@@ -1959,7 +2099,7 @@ CP.CONFIG = {
     }
 
     chooseUpgrade(player, upgradeType) {
-      if (this.state !== 'upgrade') return false;
+      if (this.mode === 'versus' || this.state !== 'upgrade') return false;
       if (this.pendingUpgrades[player]) return false;
       if (upgradeType === 'lives' && !this.extraLifeUnlocked()) return false;
       this.pendingUpgrades[player] = upgradeType;
@@ -1980,6 +2120,7 @@ CP.CONFIG = {
     }
 
     nextRound() {
+      if (this.mode === 'versus') return;
       this.round++;
       this.roundHits = 0;
       this.pendingUpgrades = [null, null];
@@ -1993,6 +2134,32 @@ CP.CONFIG = {
       const x = clamp(ball.x, 0, CP.CONFIG.field.width);
       const y = paddle.player === 0 ? this.height : 0;
       this.balls = this.balls.filter((b) => b !== ball);
+
+      if (this.mode === 'versus') {
+        const scorer = 1 - paddle.player;
+        const conceder = paddle.player;
+        this.scores[scorer]++;
+        const scores = this.scores.slice();
+        this.events.emit('point', { scorer, conceder, paddle, x, y, scores });
+
+        if (this.scores[scorer] >= this.pointsToWin) {
+          this.roundWinner = scorer;
+          this.games[scorer]++;
+          const games = this.games.slice();
+          const matchOver = this.games[scorer] >= this.gamesToWin;
+          if (matchOver) this.winner = scorer;
+          this.clearRally();
+          this.timer = 1.25;
+          this.setState('dying');
+          const data = { winner: scorer, loser: conceder, paddle, x, y, scores, games, matchOver };
+          this.events.emit(matchOver ? 'versusWin' : 'versusGameWin', data);
+        } else {
+          this.clearRally();
+          // Serve toward the player who just conceded the point.
+          this.serve(conceder, CP.CONFIG.serve.again);
+        }
+        return;
+      }
 
       if (paddle.lives > 0) {
         paddle.lives--;
@@ -2045,7 +2212,10 @@ CP.CONFIG = {
       } else if (this.state === 'dying') {
         for (const o of [...this.bubbles, ...this.obstacles]) o.update(dt);
         this.timer -= realDt;
-        if (this.timer <= 0) this.setState('over');
+        if (this.timer <= 0) {
+          if (this.mode === 'versus' && this.winner === null) this.nextVersusGame();
+          else this.setState('over');
+        }
       }
     }
 
@@ -2565,6 +2735,46 @@ CP.CONFIG = {
         if (isBest) audio.newBest();
         buzz([60, 50, 120]);
       })
+      .on('point', ({ scorer, x, y, scores }) => {
+        const color = colors.players[scorer];
+        fx.burst(x, y, color, 70, { speed: 780, life: 0.9, size: 6 });
+        fx.burst(x, y, '#ffffff', 24, { speed: 520, life: 0.6 });
+        fx.ring(x, y, color, 320, 0.65, 12);
+        fx.announce(`PLAYER ${scorer + 1} SCORES`, color, `${scores[0]} – ${scores[1]}`);
+        fx.flash(color, 0.22);
+        fx.shake(0.45);
+        audio.lifeLost();
+        buzz([20, 30, 20]);
+      })
+      .on('versusGameWin', ({ winner, scores, games }) => {
+        const color = colors.players[winner];
+        fx.announce(`PLAYER ${winner + 1} TAKES THE GAME`, color,
+          `${scores[0]} – ${scores[1]} · ${games[0]} – ${games[1]} games`);
+        fx.ring(W / 2, game.height / 2, color, 360, 0.7, 10);
+        fx.burst(W / 2, game.height / 2, color, 40, { speed: 600, life: 1, spread: TAU });
+        fx.flash(color, 0.24);
+        fx.shake(0.5);
+        audio.roundComplete();
+        buzz([30, 40, 30]);
+      })
+      .on('versusGame', ({ game: num, games }) => {
+        fx.announce(`GAME ${num}`, '#ffd319', `${games[0]} – ${games[1]} games`);
+        fx.ring(W / 2, game.height / 2, '#ffd319', 280, 0.55, 8);
+        fx.flash('#ffd319', 0.14);
+        audio.milestone();
+      })
+      .on('versusWin', ({ winner, games }) => {
+        const color = colors.players[winner];
+        fx.announce(`PLAYER ${winner + 1} WINS THE MATCH`, color,
+          `${games[0]} – ${games[1]} games`);
+        fx.ring(W / 2, game.height / 2, color, 460, 0.9, 16);
+        fx.burst(W / 2, game.height / 2, color, 80, { speed: 780, life: 1.3, spread: TAU });
+        fx.burst(W / 2, game.height / 2, '#ffffff', 30, { speed: 520, life: 1 });
+        fx.flash(color, 0.35);
+        fx.shake(0.8);
+        audio.roundComplete();
+        buzz([60, 40, 120]);
+      })
       .on('state', ({ state }) => {
         if (state === 'over') fx.burst(W / 2, game.height / 2, colors.ink, 30, { speed: 400, life: 0.8, spread: TAU });
       });
@@ -2930,6 +3140,10 @@ CP.CONFIG = {
 
     drawScore(game, fx) {
       if (game.state === 'menu') return;
+      if (game.mode === 'versus') {
+        this.drawVersusScore(game);
+        return;
+      }
       const c = this.ctx;
       const W = CP.CONFIG.field.width;
       const H = this.height;
@@ -2964,6 +3178,31 @@ CP.CONFIG = {
 
       const best = this.settings.getBest(game.startLives);
       this.label(`BEST ${best}`, W / 2, H / 2 + 128, 17, '#c9c0ff', 0.5);
+    }
+
+    /** Classic two-sided scoreboard: top score belongs to Player 2, bottom to Player 1. */
+    drawVersusScore(game) {
+      const c = this.ctx;
+      const W = CP.CONFIG.field.width;
+      const H = this.height;
+      const colors = CP.CONFIG.colors.players;
+      const draw = (score, color, y) => {
+        const img = this.scoreImage(score, color);
+        const k = 0.55;
+        const w = img.w * k, h = img.h * k;
+        c.globalAlpha = 0.92;
+        c.drawImage(img, W / 2 - w / 2, y - h / 2, w, h);
+        c.globalAlpha = 1;
+      };
+      draw(game.scores[1] || 0, colors[1], H * 0.24);
+      draw(game.scores[0] || 0, colors[0], H * 0.76);
+      const games = game.games || [0, 0];
+      this.label(`GAME ${game.gameNumber || 1} · FIRST TO ${game.pointsToWin || 3}`,
+        W / 2, H / 2 - 12, 18, '#c9c0ff', 0.6);
+      this.label(`${games[0]} – ${games[1]} GAMES`, W / 2, H / 2 + 14, 16, '#eef2ff', 0.5);
+      if (game.state === 'over' && game.winner !== null) {
+        this.label(`PLAYER ${game.winner + 1} WINS`, W / 2, H / 2 + 44, 30, colors[game.winner], 0.95);
+      }
     }
 
     drawGravity(game, time) {
@@ -3526,7 +3765,7 @@ CP.CONFIG = {
         fn(e, el);
       }));
 
-      on('[data-action="play"]', () => this.start());
+      on('[data-mode]', (e, el) => this.start(el.dataset.mode));
       // Ignore a stray tap from a player who was still steering when the game ended.
       on('[data-action="again"]', () => { if (performance.now() - this.shownAt > 350) this.start(); });
       on('[data-action="settings"]', () => this.openSettings());
@@ -3567,10 +3806,10 @@ CP.CONFIG = {
       CP.fullscreen.onChange(() => this.renderButtons());
     }
 
-    start() {
+    start(mode) {
       clearInterval(this.countTimer);
       if (document.activeElement) document.activeElement.blur();
-      this.game.start();
+      this.game.start(mode);
     }
 
     /** Space or Enter: whatever the obvious next step is. */
@@ -3664,18 +3903,39 @@ CP.CONFIG = {
 
     showGameOver() {
       const g = this.game;
+      clearInterval(this.countTimer);
+      this.show('over');
+
+      if (g.mode === 'versus') {
+        const winner = g.winner === null || g.winner === undefined
+          ? (g.games[0] > g.games[1] ? 0 : 1)
+          : g.winner;
+        const games = g.games || [0, 0];
+        $('#over-title').textContent = 'Match over';
+        $('#over-who').textContent = `Player ${winner + 1} wins`;
+        $('#over-who').dataset.player = winner + 1;
+        $('#over-score').textContent = `${games[0]} – ${games[1]}`;
+        $('#over-score').classList.add('is-versus');
+        $('#over-label').textContent = 'Games won';
+        $('#over-newbest').hidden = true;
+        $('#over-best-row').hidden = true;
+        return;
+      }
+
+      $('#over-score').classList.remove('is-versus');
       const best = this.settings.getBest(g.startLives);
       const isBest = g.score > g.bestAtStart;
-      this.show('over');
+      $('#over-title').textContent = 'Game over';
       $('#over-who').textContent = `Round ${g.round} · Player ${g.loser + 1} missed`;
       $('#over-who').dataset.player = g.loser + 1;
+      $('#over-best-row').hidden = false;
       $('#over-best').textContent = best;
       $('#over-newbest').hidden = !isBest;
       $('#over-lives').textContent = g.startLives ? `Best with ${g.startLives} ${g.startLives === 1 ? 'life' : 'lives'}` : 'Best score';
+      $('#over-label').textContent = 'Bounces';
 
       // Count the final score up.
       const el = $('#over-score');
-      clearInterval(this.countTimer);
       const began = performance.now();
       const duration = Math.min(800, 120 + g.score * 25);
       const step = () => {
@@ -3764,7 +4024,6 @@ CP.CONFIG = {
         const hint = touch ? `Tap the ${where} half` : `${s.scheme(player).label} keys`;
         $$(`[data-hint="${player}"]`).forEach((el) => { el.textContent = hint; });
       }
-      $$('.keys-only').forEach((el) => { el.hidden = touch; });
       this.renderButtons();
     }
 

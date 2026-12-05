@@ -139,6 +139,46 @@
         if (isBest) audio.newBest();
         buzz([60, 50, 120]);
       })
+      .on('point', ({ scorer, x, y, scores }) => {
+        const color = colors.players[scorer];
+        fx.burst(x, y, color, 70, { speed: 780, life: 0.9, size: 6 });
+        fx.burst(x, y, '#ffffff', 24, { speed: 520, life: 0.6 });
+        fx.ring(x, y, color, 320, 0.65, 12);
+        fx.announce(`PLAYER ${scorer + 1} SCORES`, color, `${scores[0]} – ${scores[1]}`);
+        fx.flash(color, 0.22);
+        fx.shake(0.45);
+        audio.lifeLost();
+        buzz([20, 30, 20]);
+      })
+      .on('versusGameWin', ({ winner, scores, games }) => {
+        const color = colors.players[winner];
+        fx.announce(`PLAYER ${winner + 1} TAKES THE GAME`, color,
+          `${scores[0]} – ${scores[1]} · ${games[0]} – ${games[1]} games`);
+        fx.ring(W / 2, game.height / 2, color, 360, 0.7, 10);
+        fx.burst(W / 2, game.height / 2, color, 40, { speed: 600, life: 1, spread: TAU });
+        fx.flash(color, 0.24);
+        fx.shake(0.5);
+        audio.roundComplete();
+        buzz([30, 40, 30]);
+      })
+      .on('versusGame', ({ game: num, games }) => {
+        fx.announce(`GAME ${num}`, '#ffd319', `${games[0]} – ${games[1]} games`);
+        fx.ring(W / 2, game.height / 2, '#ffd319', 280, 0.55, 8);
+        fx.flash('#ffd319', 0.14);
+        audio.milestone();
+      })
+      .on('versusWin', ({ winner, games }) => {
+        const color = colors.players[winner];
+        fx.announce(`PLAYER ${winner + 1} WINS THE MATCH`, color,
+          `${games[0]} – ${games[1]} games`);
+        fx.ring(W / 2, game.height / 2, color, 460, 0.9, 16);
+        fx.burst(W / 2, game.height / 2, color, 80, { speed: 780, life: 1.3, spread: TAU });
+        fx.burst(W / 2, game.height / 2, '#ffffff', 30, { speed: 520, life: 1 });
+        fx.flash(color, 0.35);
+        fx.shake(0.8);
+        audio.roundComplete();
+        buzz([60, 40, 120]);
+      })
       .on('state', ({ state }) => {
         if (state === 'over') fx.burst(W / 2, game.height / 2, colors.ink, 30, { speed: 400, life: 0.8, spread: TAU });
       });

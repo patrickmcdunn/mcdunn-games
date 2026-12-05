@@ -357,6 +357,10 @@
 
     drawScore(game, fx) {
       if (game.state === 'menu') return;
+      if (game.mode === 'versus') {
+        this.drawVersusScore(game);
+        return;
+      }
       const c = this.ctx;
       const W = CP.CONFIG.field.width;
       const H = this.height;
@@ -391,6 +395,31 @@
 
       const best = this.settings.getBest(game.startLives);
       this.label(`BEST ${best}`, W / 2, H / 2 + 128, 17, '#c9c0ff', 0.5);
+    }
+
+    /** Classic two-sided scoreboard: top score belongs to Player 2, bottom to Player 1. */
+    drawVersusScore(game) {
+      const c = this.ctx;
+      const W = CP.CONFIG.field.width;
+      const H = this.height;
+      const colors = CP.CONFIG.colors.players;
+      const draw = (score, color, y) => {
+        const img = this.scoreImage(score, color);
+        const k = 0.55;
+        const w = img.w * k, h = img.h * k;
+        c.globalAlpha = 0.92;
+        c.drawImage(img, W / 2 - w / 2, y - h / 2, w, h);
+        c.globalAlpha = 1;
+      };
+      draw(game.scores[1] || 0, colors[1], H * 0.24);
+      draw(game.scores[0] || 0, colors[0], H * 0.76);
+      const games = game.games || [0, 0];
+      this.label(`GAME ${game.gameNumber || 1} · FIRST TO ${game.pointsToWin || 3}`,
+        W / 2, H / 2 - 12, 18, '#c9c0ff', 0.6);
+      this.label(`${games[0]} – ${games[1]} GAMES`, W / 2, H / 2 + 14, 16, '#eef2ff', 0.5);
+      if (game.state === 'over' && game.winner !== null) {
+        this.label(`PLAYER ${game.winner + 1} WINS`, W / 2, H / 2 + 44, 30, colors[game.winner], 0.95);
+      }
     }
 
     drawGravity(game, time) {
