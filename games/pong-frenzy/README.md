@@ -1,15 +1,15 @@
-# Cooperative Pong
+# Pong Frenzy
 
 Two players, two paddles, one shared score. Plain HTML, CSS and JavaScript with a canvas
 renderer, synthesised sound effects and looping background music. No runtime dependencies.
 
 ## Run it
 
-Open `dist/coop-pong.html` in a browser, or upload that one file to any static web host.
+Open `dist/pong-frenzy.html` in a browser, or upload that one file to any static web host.
 
 For development, edit the files in `src/` and open `src/index.html`. After editing, run:
 
-    python3 build.py               # rebuilds dist/, src/index.html and public/games/cooperative-pong/index.html
+    python3 build.py               # rebuilds dist/, src/index.html and public/games/pong-frenzy/index.html
     python3 tests/test.py          # browser tests; needs Python Playwright with Chromium
 
 ## Controls
@@ -86,6 +86,12 @@ For an instant effect, leave out `duration` and write `apply(game, ball)`.
 ## Fonts
 
 Monoton and Chakra Petch (SIL Open Font License 1.1) are embedded in `src/fonts.css`.
+
+## Logo
+
+`src/assets/Logo/Pong Frenzy Logo-White.svg` is the menu wordmark (the black version is kept for
+light backgrounds). Its lettering is converted to paths, so the original font is not required.
+`build.py` embeds the white logo into the single-file builds.
 
 ## Music
 

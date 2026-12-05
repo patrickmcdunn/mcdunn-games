@@ -5,7 +5,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-URL = (ROOT / "dist" / "coop-pong.html").as_uri()
+URL = (ROOT / "dist" / "pong-frenzy.html").as_uri()
 SHOTS = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 results = []
 

@@ -1,5 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Pong Frenzy</title>
+<style>:root{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}</style>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
 <main id="app">
-  <canvas id="field" aria-label="Cooperative Pong playfield"></canvas>
+  <canvas id="field" aria-label="Pong Frenzy playfield"></canvas>
 
   <button id="btn-pause" class="hud-btn" type="button" aria-label="Pause" title="Pause (P)" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="base" d="M8 5v14M16 5v14"/><path class="alt" d="M7 4.5 19 12 7 19.5z"/></svg>
@@ -10,7 +25,7 @@
 
   <section class="screen" data-screen="menu">
     <div class="panel">
-      <h1 class="title"><span class="a">CO-OP</span><span class="b">PONG</span></h1>
+      <h1 class="title-logo"><img src="assets/Logo/Pong%20Frenzy%20Logo-White.svg" alt="Pong Frenzy" width="1009" height="348"></h1>
       <p class="lede">Two paddles, one team. Keep the ball alive, hit the bubbles and ride the bounces.</p>
       <div class="players">
         <div class="player" data-player="2"><b>Player 2</b><span data-hint="1"></span></div>
@@ -193,3 +208,23 @@
 
   <div id="toast" role="alert" hidden></div>
 </main>
+<script>window.CP=window.CP||{};CP.MUSIC_SRC="assets/Music/fsm-team-ride-that-train-16k.wav";
+</script>
+<script src="js/config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/modifiers.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/obstacles.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/game.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/juice.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/input.js"></script>
+<script src="js/fullscreen.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -114,16 +114,15 @@ body {
 
 h1, h2, p { margin: 0; }
 
-.title {
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: 4em;
-  line-height: 1.05;
+.title-logo { margin: 0; }
+.title-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 9px rgba(25, 240, 255, 0.55)) drop-shadow(0 0 24px rgba(255, 46, 151, 0.4));
+  animation: flicker 5s infinite;
 }
-.title span { display: block; white-space: nowrap; }
-.title .a { color: #d9fdff; text-shadow: 0 0 8px var(--p1), 0 0 26px var(--p1); }
-.title .b { color: #ffe0ef; text-shadow: 0 0 8px var(--p2), 0 0 26px var(--p2); animation: flicker 5s infinite; }
-@keyframes flicker { 0%, 91%, 95%, 100% { opacity: 1; } 93% { opacity: 0.45; } }
+@keyframes flicker { 0%, 91%, 95%, 100% { opacity: 1; } 93% { opacity: 0.55; } }
 
 h2 { font-size: 1.9em; letter-spacing: 0.06em; text-transform: uppercase; text-shadow: 0 0 16px rgba(150, 120, 255, 0.9); }
 
@@ -408,5 +407,5 @@ button:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel, .title .b, .btn.primary, .newbest { animation: none; }
+  .panel, .title-logo img, .btn.primary, .newbest { animation: none; }
 }
