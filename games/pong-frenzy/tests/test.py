@@ -5,7 +5,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-URL = (ROOT / "dist" / "coop-pong.html").as_uri()
+URL = (ROOT / "dist" / "pong-frenzy.html").as_uri()
 SHOTS = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 results = []
 
@@ -47,7 +47,7 @@ window.sim = {
     for (let t = 0; t < seconds; t += dt) { if (follow) sim.follow(g); g.update(dt, dt, [0, 0]); }
   },
   fresh(lives = 0) {
-    const a = CP.app; CP.CONFIG.bubble.min = 1; a.settings.set('lives', lives); a.ui.start(); a.game.paused = false;
+    const a = CP.app; CP.CONFIG.bubble.min = 1; a.settings.set('lives', lives); a.ui.start('coop'); a.game.paused = false;
     sim.run(a.game, 1.5, false); return a.game;
   },
   quiet(g) {
@@ -108,6 +108,65 @@ with sync_playwright() as pw:
     fs_on = page.evaluate("!!document.fullscreenElement")
     page.click("#btn-fullscreen"); page.wait_for_timeout(300)
     check("fullscreen enters and exits", fs_on and not page.evaluate("!!document.fullscreenElement"))
+
+    # ---- versus ----
+    r = page.evaluate("""() => {
+      const a = CP.app, g = a.game;
+      a.ui.start('versus');
+      const out = {
+        mode: g.mode,
+        scores: g.scores.slice(),
+        games: g.games.slice(),
+        pointsToWin: g.pointsToWin,
+        gamesToWin: g.gamesToWin,
+        balls: g.balls.length,
+        lives: g.paddles.map((p) => p.lives),
+        hasShapes: g.obstacles.length >= 2
+      };
+      // Modifier bubbles appear on both sides, as in co-op.
+      g.sideCooldown = [0, 0]; g.bubbles = []; g.fillBubbles();
+      out.bubbles = g.bubbles.length;
+      // A miss scores for the opponent and re-serves.
+      g.bubbles = []; g.effects = [];
+      g.scores = [0, 0]; g.games = [0, 0]; g.winner = null; g.gameNumber = 1;
+      g.serve(0, 0.05);
+      g.miss(g.balls[0], g.paddles[0]);
+      out.afterMiss = g.scores.slice();
+      // First to 3 points takes a game; the match continues with a new layout.
+      g.scores = [2, 2];
+      g.miss(g.balls[0], g.paddles[0]);
+      out.gameScores = g.scores.slice();
+      out.gamesAfterGame = g.games.slice();
+      out.winnerAfterGame = g.winner;
+      out.stateAfterGame = g.state;
+      sim.run(g, 2, false);
+      out.nextGame = {
+        gameNumber: g.gameNumber, scores: g.scores.slice(), state: g.state,
+        hasShapes: g.obstacles.length >= 2
+      };
+      // First to 2 games wins the match.
+      g.scores = [2, 2]; g.games = [1, 1]; g.winner = null; g.gameNumber = 3;
+      g.roundWinner = null;
+      g.serve(0, 0.05);
+      g.miss(g.balls[0], g.paddles[0]);
+      out.matchWinner = g.winner;
+      out.matchGames = g.games.slice();
+      sim.run(g, 2, false);
+      out.state = g.state;
+      sim.freeze();
+      return out;
+    }""")
+    check("versus: best-of-three, bubbles and shapes, first to 3 points / 2 games",
+          r == {"mode": "versus", "scores": [0, 0], "games": [0, 0], "pointsToWin": 3,
+                "gamesToWin": 2, "balls": 1, "lives": [0, 0], "hasShapes": True, "bubbles": 2,
+                "afterMiss": [0, 1], "gameScores": [2, 3], "gamesAfterGame": [0, 1],
+                "winnerAfterGame": None, "stateAfterGame": "dying",
+                "nextGame": {"gameNumber": 2, "scores": [0, 0], "state": "serve", "hasShapes": True},
+                "matchWinner": 1, "matchGames": [1, 2], "state": "over"}, str(r))
+    check("versus: over screen shows winner and games won",
+          page.inner_text("#over-title") == "MATCH OVER" and "PLAYER 2 WINS" in page.inner_text("#over-who")
+          and page.inner_text("#over-score") == "1 – 2"
+          and page.inner_text("#over-label") == "GAMES WON")
 
     # ---- rules ----
     r = page.evaluate("""() => {
@@ -324,7 +383,7 @@ with sync_playwright() as pw:
     check("no horizontal overflow", page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
     shot(page, "phone-menu")
     page.tap("text=Settings"); shot(page, "phone-settings"); page.tap("[data-action='done']")
-    page.tap("[data-action='play']")
+    page.tap("[data-mode='coop']")
     page.wait_for_timeout(200)
     page.touchscreen.tap(box["x"] + box["width"] * 0.85, box["y"] + box["height"] * 0.7)
     page.touchscreen.tap(box["x"] + box["width"] * 0.2, box["y"] + box["height"] * 0.25)
@@ -361,7 +420,7 @@ with sync_playwright() as pw:
     for name, w, h in [("small-phone", 320, 568), ("landscape-phone", 844, 390), ("tablet", 820, 1180)]:
         ctx, page = open_page(browser, errors, viewport={"width": w, "height": h}, has_touch=True, is_mobile=True)
         box = page.locator("#field").bounding_box()
-        panel = page.locator("[data-screen='menu'] [data-action='play']").bounding_box()
+        panel = page.locator("[data-screen='menu'] [data-mode='coop']").bounding_box()
         check(f"{name}: field fits and Play is on screen", box["x"] >= -0.5 and box["x"] + box["width"] <= w + 0.5 and box["height"] <= h + 0.5 and panel["y"] + panel["height"] <= h, f"{box} {panel}")
         shot(page, name)
         ctx.close()

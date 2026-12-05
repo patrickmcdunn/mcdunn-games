@@ -1,15 +1,16 @@
-# Cooperative Pong
+# Pong Frenzy
 
-Two players, two paddles, one shared score. Plain HTML, CSS and JavaScript with a canvas
-renderer, synthesised sound effects and looping background music. No runtime dependencies.
+Two players, two paddles, two ways to play: a cooperative survival rally and classic
+head-to-head versus. Plain HTML, CSS and JavaScript with a canvas renderer, synthesised sound
+effects and looping background music. No runtime dependencies.
 
 ## Run it
 
-Open `dist/coop-pong.html` in a browser, or upload that one file to any static web host.
+Open `dist/pong-frenzy.html` in a browser, or upload that one file to any static web host.
 
 For development, edit the files in `src/` and open `src/index.html`. After editing, run:
 
-    python3 build.py               # rebuilds dist/, src/index.html and public/games/cooperative-pong/index.html
+    python3 build.py               # rebuilds dist/, src/index.html and public/games/pong-frenzy/index.html
     python3 tests/test.py          # browser tests; needs Python Playwright with Chromium
 
 ## Controls
@@ -24,15 +25,30 @@ For development, edit the files in `src/` and open `src/index.html`. After editi
 | Fullscreen | F | Fullscreen button |
 | Mute | M | Settings |
 
-Settings can swap which player gets which keys, set 0 to 9 starting lives, adjust round length
-(5 to 50 bounces, default 15), set sound effects and background music volumes, turn sound off
-and reduce shake and flashes.
+Settings can swap which player gets which keys, set 0 to 9 starting lives (co-op), adjust round
+length (5 to 50 bounces, default 15, co-op), set sound effects and background music volumes, turn
+sound off and reduce shake and flashes.
+
+## Modes
+
+Choose a mode from the main menu.
+
+- **Co-op** — the endless team rally. Both players share a bounce score, spend lives when they
+  miss, clear rounds and pick upgrades.
+- **Versus** — best-of-three Pong. Each game is first to 3 points, and the first player to win
+  2 games takes the match. Missed balls score for the opponent, modifier bubbles appear on both
+  sides, and each game picks one of a few co-op-style shape layouts around the center line. The
+  ball speeds up as a rally grows.
 
 ## Rules as implemented
 
-- Game operates in rounds (default 15 bounces, configurable in Settings). Difficulty (ball speed)
+- Co-op operates in rounds (default 15 bounces, configurable in Settings). Difficulty (ball speed)
   ramps up through each round, resets when the round is completed, and ticks up slightly with each new round.
-- Score counts total paddle bounces across all rounds. Shield saves do not count.
+- Co-op score counts total paddle bounces across all rounds. Shield saves do not count.
+- Versus is a best-of-three match. Each game is first to 3 points; a ball that leaves the field
+  scores a point for the opponent, and the first player to win 2 games wins the match. Each rally
+  speeds the ball up, and each game picks one of a few curated shape layouts. Modifier bubbles work
+  like co-op, but there are no lives, rounds or upgrades.
 - After each round, both players click one upgrade card:
   - Extra Life (+1 life to survive a missed ball); locked until the team beats round 2
   - Wider Paddle (+20% base paddle width)
@@ -40,8 +56,9 @@ and reduce shake and flashes.
 - Exactly one modifier bubble appears on each player's side of the court, gently drifting from
   side to side. When a bubble is popped, a 5-second pause elapses before another bubble appears
   on that side, giving players time to read and play around effects rather than rapid-fire clutter.
-- Each round has its own fixed obstacle topography. Round 1 is always clean and empty of
-  shapes, scaling up in shape count and layout complexity in subsequent rounds.
+- In co-op, each round has its own fixed obstacle topography. Round 1 is always clean and empty
+  of shapes, scaling up in shape count and layout complexity in subsequent rounds. In versus,
+  each game picks one of a few curated 2-shape layouts arranged around the center line.
 - Every missed ball costs that player a life, including a ball created by Split. A miss with
   no lives left ends the game.
 - Shield gives each player one save and is used before a life. It does not stack.
@@ -86,6 +103,12 @@ For an instant effect, leave out `duration` and write `apply(game, ball)`.
 ## Fonts
 
 Monoton and Chakra Petch (SIL Open Font License 1.1) are embedded in `src/fonts.css`.
+
+## Logo
+
+`src/assets/Logo/Pong Frenzy Logo-White.svg` is the menu wordmark (the black version is kept for
+light backgrounds). Its lettering is converted to paths, so the original font is not required.
+`build.py` embeds the white logo into the single-file builds.
 
 ## Music
 

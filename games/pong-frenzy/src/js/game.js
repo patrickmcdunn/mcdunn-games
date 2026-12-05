@@ -15,11 +15,13 @@
       this.paddles = [new CP.Paddle(0), new CP.Paddle(1)];
       this.state = 'menu';
       this.paused = false;
+      this.mode = 'coop';
       this.reset();
     }
 
     reset() {
-      const lives = this.settings.get('lives');
+      const versus = this.mode === 'versus';
+      const lives = versus ? 0 : this.settings.get('lives');
       this.startLives = lives;
       this.round = 1;
       this.roundHits = 0;
@@ -27,6 +29,14 @@
       this.pendingUpgrades = [null, null];
       this.paddles.forEach((p) => { p.reset(lives); p.place(this.height); });
       this.score = 0;
+      this.scores = [0, 0];
+      this.games = [0, 0];
+      this.gameNumber = 1;
+      this.pointsToWin = CP.CONFIG.versus.pointsToWin;
+      this.gamesToWin = CP.CONFIG.versus.gamesToWin;
+      this.roundWinner = null;
+      this.winner = null;
+      this.rallyHits = 0;
       this.bestAtStart = this.settings.getBest(lives);
       this.balls = [];
       this.bubbles = [];
@@ -44,17 +54,46 @@
     }
 
     setupTopography(round) {
-      if (CP.getRoundTopography) {
-        this.obstacles = CP.getRoundTopography(round, CP.CONFIG.field.width, this.height);
-      } else {
+      if (this.mode === 'versus') {
+        this.obstacles = CP.getVersusTopography
+          ? CP.getVersusTopography(CP.CONFIG.field.width, this.height)
+          : [];
+      } else if (!CP.getRoundTopography) {
         this.obstacles = [];
+      } else {
+        this.obstacles = CP.getRoundTopography(round, CP.CONFIG.field.width, this.height);
       }
     }
 
-    start() {
+    /** Wipe the current rally's temporary state so a new point or game starts clean. */
+    clearRally() {
+      this.balls = [];
+      this.effects = [];
+      this.ghosts = [];
+      this.wild = false;
+      this.speedMul = 1;
+    }
+
+    /** Start the next game in a versus match with a fresh random shape layout. */
+    nextVersusGame() {
+      const loser = 1 - this.roundWinner;
+      this.gameNumber++;
+      this.scores = [0, 0];
+      this.roundWinner = null;
+      this.rallyHits = 0;
+      this.clearRally();
+      this.bubbles = [];
+      this.sideCooldown = [CP.CONFIG.bubble.firstDelay, CP.CONFIG.bubble.firstDelay + 1.4];
+      this.setupTopography(this.gameNumber);
+      this.events.emit('versusGame', { game: this.gameNumber, games: this.games.slice() });
+      this.serve(loser, CP.CONFIG.serve.first);
+    }
+
+    start(mode) {
+      if (mode) this.mode = mode;
       this.reset();
       this.paused = false;
-      this.events.emit('start', {});
+      this.events.emit('start', { mode: this.mode });
       this.serve(Math.random() < 0.5 ? 0 : 1, CP.CONFIG.serve.first);
     }
 
@@ -82,6 +121,12 @@
 
     /** Ball speed in units per second, including field size and active effects. */
     ballSpeed() {
+      if (this.mode === 'versus') {
+        const cfg = CP.CONFIG.versus;
+        const base = Math.min(cfg.maxSpeed, cfg.startSpeed + (this.rallyHits || 0) * cfg.speedPerHit);
+        const sizeFactor = (this.height - 128) / (CP.CONFIG.field.minHeight - 128);
+        return base * sizeFactor;
+      }
       const cfg = CP.CONFIG.round || { hitsPerRound: 30, baseStartSpeed: 500, speedPerRound: 35, intraRoundRamp: 260, maxSpeed: 1200 };
       const progress = clamp(this.roundHits / this.hitsPerRound, 0, 1);
       // Base difficulty ticks up a bit each round, then ramps up throughout the round of 30 hits
@@ -285,6 +330,7 @@
       const ball = new CP.Ball(CP.CONFIG.field.width / 2, this.height / 2);
       ball.setAngle(sign() * rand(0.18, 0.5), toward === 0 ? 1 : -1);
       this.balls = [ball];
+      this.rallyHits = 0;
       // Keep the serve spot clear.
       this.bubbles = this.bubbles.filter((b) => Math.hypot(b.x - ball.x, b.y - ball.y) > 150);
       this.fillBubbles();
@@ -298,6 +344,16 @@
       paddle.hit();
       ball.rattle = 0;
       this.stagger(ball, this.paddles[1 - paddle.player]);
+
+      if (this.mode === 'versus') {
+        this.rallyHits++;
+        this.events.emit('bounce', {
+          paddle, ball, score: this.rallyHits, roundHits: 0, round: 1,
+          x: ball.x, y: paddle.y + paddle.ny * paddle.height / 2, wild: false, versus: true
+        });
+        return;
+      }
+
       this.score++;
       this.roundHits++;
       this.settings.setBest(this.startLives, this.score);
@@ -311,6 +367,7 @@
     }
 
     completeRound() {
+      if (this.mode === 'versus') return;
       this.pendingUpgrades = [null, null];
       this.balls = [];
       this.ghosts = [];
@@ -328,7 +385,7 @@
     }
 
     chooseUpgrade(player, upgradeType) {
-      if (this.state !== 'upgrade') return false;
+      if (this.mode === 'versus' || this.state !== 'upgrade') return false;
       if (this.pendingUpgrades[player]) return false;
       if (upgradeType === 'lives' && !this.extraLifeUnlocked()) return false;
       this.pendingUpgrades[player] = upgradeType;
@@ -349,6 +406,7 @@
     }
 
     nextRound() {
+      if (this.mode === 'versus') return;
       this.round++;
       this.roundHits = 0;
       this.pendingUpgrades = [null, null];
@@ -362,6 +420,32 @@
       const x = clamp(ball.x, 0, CP.CONFIG.field.width);
       const y = paddle.player === 0 ? this.height : 0;
       this.balls = this.balls.filter((b) => b !== ball);
+
+      if (this.mode === 'versus') {
+        const scorer = 1 - paddle.player;
+        const conceder = paddle.player;
+        this.scores[scorer]++;
+        const scores = this.scores.slice();
+        this.events.emit('point', { scorer, conceder, paddle, x, y, scores });
+
+        if (this.scores[scorer] >= this.pointsToWin) {
+          this.roundWinner = scorer;
+          this.games[scorer]++;
+          const games = this.games.slice();
+          const matchOver = this.games[scorer] >= this.gamesToWin;
+          if (matchOver) this.winner = scorer;
+          this.clearRally();
+          this.timer = 1.25;
+          this.setState('dying');
+          const data = { winner: scorer, loser: conceder, paddle, x, y, scores, games, matchOver };
+          this.events.emit(matchOver ? 'versusWin' : 'versusGameWin', data);
+        } else {
+          this.clearRally();
+          // Serve toward the player who just conceded the point.
+          this.serve(conceder, CP.CONFIG.serve.again);
+        }
+        return;
+      }
 
       if (paddle.lives > 0) {
         paddle.lives--;
@@ -414,7 +498,10 @@
       } else if (this.state === 'dying') {
         for (const o of [...this.bubbles, ...this.obstacles]) o.update(dt);
         this.timer -= realDt;
-        if (this.timer <= 0) this.setState('over');
+        if (this.timer <= 0) {
+          if (this.mode === 'versus' && this.winner === null) this.nextVersusGame();
+          else this.setState('over');
+        }
       }
     }
 

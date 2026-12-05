@@ -31,7 +31,7 @@
         fn(e, el);
       }));
 
-      on('[data-action="play"]', () => this.start());
+      on('[data-mode]', (e, el) => this.start(el.dataset.mode));
       // Ignore a stray tap from a player who was still steering when the game ended.
       on('[data-action="again"]', () => { if (performance.now() - this.shownAt > 350) this.start(); });
       on('[data-action="settings"]', () => this.openSettings());
@@ -72,10 +72,10 @@
       CP.fullscreen.onChange(() => this.renderButtons());
     }
 
-    start() {
+    start(mode) {
       clearInterval(this.countTimer);
       if (document.activeElement) document.activeElement.blur();
-      this.game.start();
+      this.game.start(mode);
     }
 
     /** Space or Enter: whatever the obvious next step is. */
@@ -169,18 +169,39 @@
 
     showGameOver() {
       const g = this.game;
+      clearInterval(this.countTimer);
+      this.show('over');
+
+      if (g.mode === 'versus') {
+        const winner = g.winner === null || g.winner === undefined
+          ? (g.games[0] > g.games[1] ? 0 : 1)
+          : g.winner;
+        const games = g.games || [0, 0];
+        $('#over-title').textContent = 'Match over';
+        $('#over-who').textContent = `Player ${winner + 1} wins`;
+        $('#over-who').dataset.player = winner + 1;
+        $('#over-score').textContent = `${games[0]} – ${games[1]}`;
+        $('#over-score').classList.add('is-versus');
+        $('#over-label').textContent = 'Games won';
+        $('#over-newbest').hidden = true;
+        $('#over-best-row').hidden = true;
+        return;
+      }
+
+      $('#over-score').classList.remove('is-versus');
       const best = this.settings.getBest(g.startLives);
       const isBest = g.score > g.bestAtStart;
-      this.show('over');
+      $('#over-title').textContent = 'Game over';
       $('#over-who').textContent = `Round ${g.round} · Player ${g.loser + 1} missed`;
       $('#over-who').dataset.player = g.loser + 1;
+      $('#over-best-row').hidden = false;
       $('#over-best').textContent = best;
       $('#over-newbest').hidden = !isBest;
       $('#over-lives').textContent = g.startLives ? `Best with ${g.startLives} ${g.startLives === 1 ? 'life' : 'lives'}` : 'Best score';
+      $('#over-label').textContent = 'Bounces';
 
       // Count the final score up.
       const el = $('#over-score');
-      clearInterval(this.countTimer);
       const began = performance.now();
       const duration = Math.min(800, 120 + g.score * 25);
       const step = () => {
@@ -269,7 +290,6 @@
         const hint = touch ? `Tap the ${where} half` : `${s.scheme(player).label} keys`;
         $$(`[data-hint="${player}"]`).forEach((el) => { el.textContent = hint; });
       }
-      $$('.keys-only').forEach((el) => { el.hidden = touch; });
       this.renderButtons();
     }
 

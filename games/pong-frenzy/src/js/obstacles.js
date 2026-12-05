@@ -172,5 +172,48 @@
     });
   }
 
-  Object.assign(CP, { SHAPES, Obstacle, getRoundTopography });
+  /**
+   * A fresh random arrangement for a versus game. Uses a small set of curated,
+   * co-op-style layouts: a couple of shapes near the center line, never cluttered
+   * and never blocking the serve spot.
+   */
+  function getVersusTopography(fieldWidth, fieldHeight) {
+    const W = fieldWidth;
+    const H = fieldHeight;
+    const layouts = [
+      [
+        { shapeId: 'pill', x: W * 0.26, y: H * 0.5, angle: 0 },
+        { shapeId: 'pill', x: W * 0.74, y: H * 0.5, angle: 0 }
+      ],
+      [
+        { shapeId: 'diamond', x: W * 0.28, y: H * 0.5, angle: 0 },
+        { shapeId: 'diamond', x: W * 0.72, y: H * 0.5, angle: 0 }
+      ],
+      [
+        { shapeId: 'block', x: W * 0.28, y: H * 0.42, angle: 0 },
+        { shapeId: 'block', x: W * 0.72, y: H * 0.58, angle: 0 }
+      ],
+      [
+        { shapeId: 'hexagon', x: W * 0.5, y: H * 0.38, angle: 0 },
+        { shapeId: 'hexagon', x: W * 0.5, y: H * 0.62, angle: 0 }
+      ],
+      [
+        { shapeId: 'triangle', x: W * 0.3, y: H * 0.5, angle: -Math.PI / 2 },
+        { shapeId: 'triangle', x: W * 0.7, y: H * 0.5, angle: Math.PI / 2 }
+      ],
+      [
+        { shapeId: 'pill', x: W * 0.5, y: H * 0.35, angle: 0 },
+        { shapeId: 'block', x: W * 0.5, y: H * 0.65, angle: 0 }
+      ]
+    ];
+    const specs = layouts[Math.floor(Math.random() * layouts.length)];
+    return specs.map((spec, i) => {
+      const shape = getShapeById(spec.shapeId);
+      const obs = new Obstacle(shape, i, spec.x, spec.y, 0, true);
+      obs.angle = spec.angle;
+      return obs;
+    });
+  }
+
+  Object.assign(CP, { SHAPES, Obstacle, getRoundTopography, getVersusTopography });
 })(window.CP);

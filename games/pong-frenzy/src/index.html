@@ -7,14 +7,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Cooperative Pong</title>
+<title>Pong Frenzy</title>
 <style>:root{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}</style>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <main id="app">
-  <canvas id="field" aria-label="Cooperative Pong playfield"></canvas>
+  <canvas id="field" aria-label="Pong Frenzy playfield"></canvas>
 
   <button id="btn-pause" class="hud-btn" type="button" aria-label="Pause" title="Pause (P)" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="base" d="M8 5v14M16 5v14"/><path class="alt" d="M7 4.5 19 12 7 19.5z"/></svg>
@@ -25,15 +25,19 @@
 
   <section class="screen" data-screen="menu">
     <div class="panel">
-      <h1 class="title"><span class="a">CO-OP</span><span class="b">PONG</span></h1>
-      <p class="lede">Two paddles, one team. Keep the ball alive, hit the bubbles and ride the bounces.</p>
-      <div class="players">
-        <div class="player" data-player="2"><b>Player 2</b><span data-hint="1"></span></div>
-        <div class="player" data-player="1"><b>Player 1</b><span data-hint="0"></span></div>
+      <h1 class="title-logo"><img src="assets/Logo/Pong%20Frenzy%20Logo-White.svg" alt="Pong Frenzy" width="1009" height="348"></h1>
+      <p class="lede">Choose your match.</p>
+      <div class="mode-list">
+        <button class="mode-card" type="button" data-mode="coop" data-focus>
+          <span class="mode-title">Co-op</span>
+          <span class="mode-sub">Keep the rally alive together</span>
+        </button>
+        <button class="mode-card" type="button" data-mode="versus">
+          <span class="mode-title">Versus</span>
+          <span class="mode-sub">Best of 3 games</span>
+        </button>
       </div>
-      <button class="btn primary" type="button" data-action="play" data-focus>Play</button>
       <button class="btn" type="button" data-action="settings">Settings</button>
-      <p class="hint keys-only">Space start · P pause · R restart · F fullscreen · M mute</p>
     </div>
   </section>
 
@@ -192,12 +196,12 @@
 
   <section class="screen" data-screen="over" hidden>
     <div class="panel boxed" role="status">
-      <h2>Game over</h2>
+      <h2 id="over-title">Game over</h2>
       <p id="over-who"></p>
       <p class="final" id="over-score">0</p>
-      <p class="final-label">Bounces</p>
+      <p class="final-label" id="over-label">Bounces</p>
       <p class="newbest" id="over-newbest" hidden>New best!</p>
-      <p class="best"><span id="over-lives">Best score</span><b id="over-best">0</b></p>
+      <p class="best" id="over-best-row"><span id="over-lives">Best score</span><b id="over-best">0</b></p>
       <button class="btn primary" type="button" data-action="again" data-focus>Play again</button>
       <div class="btn-row">
         <button class="btn" type="button" data-action="settings">Settings</button>

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Bundle src/ into single-file builds. No dependencies.
 
-  dist/coop-pong.html                       standalone page: open it directly or put it on any web host
+  dist/pong-frenzy.html                     standalone page: open it directly or put it on any web host
   dist/artifact.html                        the same game as a page fragment for hosts that add <html>/<head>
   src/index.html                            development page that loads the separate source files
-  ../../public/games/cooperative-pong/       published site page
-    index.html                              (same as dist/coop-pong.html)
+  ../../public/games/pong-frenzy/           published site page
+    index.html                              (same as dist/pong-frenzy.html)
 """
 import base64
 from pathlib import Path
@@ -13,8 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 SRC = ROOT / "src"
 DIST = ROOT / "dist"
-PUBLIC = ROOT.parent.parent / "public" / "games" / "cooperative-pong"
+PUBLIC = ROOT.parent.parent / "public" / "games" / "pong-frenzy"
 MUSIC = SRC / "assets" / "Music" / "fsm-team-ride-that-train-16k.wav"
+LOGO = SRC / "assets" / "Logo" / "Pong Frenzy Logo-White.svg"
 
 # Load order matters: each file adds to the shared CP namespace.
 SCRIPTS = [
@@ -22,7 +23,7 @@ SCRIPTS = [
     "effects", "audio", "juice", "renderer", "input", "fullscreen", "ui", "main",
 ]
 STYLES = ["fonts.css", "styles.css"]
-TITLE = "Cooperative Pong"
+TITLE = "Pong Frenzy"
 VIEWPORT = "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 # Keeps the full-screen app clear of notches and home indicators.
 SAFE_AREA = (":root{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) "
@@ -44,6 +45,8 @@ def head(extra):
 def main():
     DIST.mkdir(exist_ok=True)
     body = (SRC / "body.html").read_text()
+    logo_data = "data:image/svg+xml;base64," + base64.b64encode(LOGO.read_bytes()).decode("ascii")
+    dist_body = body.replace("assets/Logo/Pong%20Frenzy%20Logo-White.svg", logo_data)
     css = "\n".join((SRC / name).read_text() for name in STYLES)
     js = "\n".join((SRC / "js" / f"{name}.js").read_text() for name in SCRIPTS)
     assert "</script" not in js.lower()
@@ -55,11 +58,11 @@ def main():
     inline = f"<style>\n{css}</style>\n"
     script = f"<script>\n{music_script}{js}</script>\n"
 
-    dist_html = head(f"<style>{SAFE_AREA}</style>\n{inline}") + body + script + "</body>\n</html>\n"
-    (DIST / "coop-pong.html").write_text(dist_html)
-    (ROOT / "coop-pong.html").write_text(dist_html)
+    dist_html = head(f"<style>{SAFE_AREA}</style>\n{inline}") + dist_body + script + "</body>\n</html>\n"
+    (DIST / "pong-frenzy.html").write_text(dist_html)
+    (ROOT / "pong-frenzy.html").write_text(dist_html)
     (DIST / "artifact.html").write_text(
-        f"<title>{TITLE}</title>\n{inline}{body}<script>\n{music_script}{js}</script>")
+        f"<title>{TITLE}</title>\n{inline}{dist_body}<script>\n{music_script}{js}</script>")
     PUBLIC.mkdir(parents=True, exist_ok=True)
     (PUBLIC / "index.html").write_text(dist_html)
 

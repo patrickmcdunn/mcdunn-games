@@ -40,6 +40,16 @@ CP.CONFIG = {
 
   serve: { first: 1.15, again: 1.35 },
 
+  // Versus: best-of-three match. Each game is first to the points target, and the
+  // first player to win the required number of games takes the match.
+  versus: {
+    pointsToWin: 3,
+    gamesToWin: 2,
+    startSpeed: 500,
+    speedPerHit: 16,   // each rally hit speeds the ball up a little
+    maxSpeed: 1150
+  },
+
   bubble: {
     radius: 34,
     driftSpeed: [45, 65], // units per second (slow side-to-side drift)
