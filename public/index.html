@@ -183,6 +183,7 @@ main {
   justify-content: center;
   position: relative;
   overflow: hidden;
+  padding-bottom: 22px;
   background:
     radial-gradient(circle at 30% 25%, #a78bfa77, transparent 45%),
     linear-gradient(135deg, #573a94, #171b46);
@@ -191,6 +192,16 @@ main {
 .game-art .emoji {
   font-size: clamp(45px, 7vw, 95px);
   filter: drop-shadow(0 8px 5px #0008);
+}
+
+.game-art .card-logo {
+  width: 78%;
+  max-height: 58%;
+  height: auto;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 0 9px rgba(25, 240, 255, 0.55)) drop-shadow(0 0 24px rgba(255, 46, 151, 0.4));
 }
 
 .game-art::after {
@@ -425,6 +436,7 @@ const games = [
     id: "pong-frenzy",
     name: "Pong Frenzy",
     emoji: "🏓",
+    image: "/games/pong-frenzy/logo-white.svg",
     description: "Two players, one ball. Keep the rally alive together or battle through a best-of-three versus match.",
     url: "/games/pong-frenzy/",
     plays: 0,
@@ -475,9 +487,12 @@ function render() {
     card.className = "game" +
       (game.id === selectedId ? " selected" : "");
 
+    const art = game.image
+      ? `<img class="card-logo" src="${game.image}" alt="${game.name}" loading="lazy">`
+      : `<span class="emoji">${game.emoji}</span>`;
     card.innerHTML = `
       <div class="game-art">
-        <span class="emoji">${game.emoji}</span>
+        ${art}
         <div class="game-title">${game.name}</div>
       </div>
     `;
